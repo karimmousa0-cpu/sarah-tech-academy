@@ -1,4 +1,4 @@
-import { auth, db, createEmployeeAuthAccount, writeAuditLog } from "./firebase-config.js";
+ import { auth, db, createEmployeeAuthAccount, writeAuditLog } from "./firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   addDoc,
@@ -28,26 +28,34 @@ const DEFAULT_CRITERIA = [
 
 const ADMIN_TR = {
   ar: {
-    kpiEmp: "إجمالي المحاسبين", kpiQuiz: "متوسط الاختبارات (50%)", kpiBeh: "متوسط السلوك (50%)", kpiImprove: "نسبة التحسن الأسبوعي",
+    kpiEmp: "إجمالي المحاسبين", kpiQuiz: "متوسط الاختبارات (50%)", kpiBeh: "متوسط الأداء (50%)", kpiImprove: "نسبة التحسن الأسبوعي",
     chartHeading: "مقارنة النسب الأسبوعية والاستجابة للتحسن", recentExamsHeading: "نتائج الاختبارات المحاسبية ومراجعة أخطاء المحاسبين",
     colEmp: "المحاسب", colWeek: "الأسبوع", colLevel: "المستوى", colScore: "الدرجة", colTime: "الوقت", colAction: "تفاصيل الأخطاء",
-    lblFullName: "الاسم بالكامل", colStatus: "الحالة", colManage: "التحكم", lblCritAr: "اسم المعيار (بالعربية)", lblCritEn: "اسم المعيار (بالإنجليزية)",
+    lblFullName: "الاسم بالكامل", colStatus: "الحالة", colManage: "التحكم", btnBulkReset: "تصفير بيانات جميع المحاسبين",
+    lblCritAr: "اسم المعيار (بالعربية)", lblCritEn: "اسم المعيار (بالإنجليزية)",
     activeCritList: "قائمة المعايير الحالية", colWeightNow: "الوزن الحالي", importTitle: "استيراد أسئلة من ملف Excel / CSV",
     addManualQ: "إضافة سؤال يدوي (ثنائي اللغة)", colCat: "التخصص المحاسبي", btnSaveQ: "حفظ السؤال في البنك", customQTitle: "الأسئلة المضافة والمستوردة",
-    colQText: "السؤال", reportSub: "50% متوسط الاختبارات + 50% متوسط السلوك والأداء", lblShowLb: "إظهار الترتيب للمحاسبين",
-    btnPublishLb: "اعتماد نتيجة الشهر", btnExportCsv: "تصدير Excel", colQuiz50: "الاختبارات (50%)", colBeh50: "السلوك (50%)", colFinal100: "النتيجة النهائية",
-    colLogTime: "الوقت", colLogRole: "الدور", colLogAction: "الحركة", colLogDetails: "التفاصيل", btnClose: "إغلاق", btnSaveChanges: "حفظ التعديلات"
+    colQText: "السؤال", reportSub: "50% متوسط الاختبارات + 50% متوسط الأداء", lblShowLb: "إظهار الترتيب للمحاسبين",
+    btnPublishLb: "اعتماد نتيجة الشهر", btnExportCsv: "تصدير Excel", colQuiz50: "الاختبارات (50%)", colBeh50: "الأداء (50%)", colFinal100: "النتيجة النهائية",
+    colLogTime: "الوقت", colLogRole: "الدور", colLogAction: "الحركة", colLogDetails: "التفاصيل", btnClose: "إغلاق", btnSaveChanges: "حفظ التعديلات",
+    resetTitle: "تصفير / مسح بيانات التقييم", lblResetMonth: "الشهر", lblResetScope: "نطاق الأسابيع", optAllWeeks: "جميع الأسابيع (مسح كامل)",
+    lblResetType: "نوع البيانات المراد مسحها", optBoth: "الاختبار المحاسبي + تقييم الأداء معاً", optExamOnly: "الاختبار المحاسبي فقط", optEvalOnly: "تقييم الأداء فقط",
+    resetWarn: "تنبيه: سيتم حذف البيانات المحددة نهائياً ولا يمكن التراجع بعد التأكيد.", btnConfirmReset: "تأكيد المسح النهائي"
   },
   en: {
-    kpiEmp: "Total Accountants", kpiQuiz: "Quiz Avg (50%)", kpiBeh: "Behavior Avg (50%)", kpiImprove: "Weekly Improvement",
+    kpiEmp: "Total Accountants", kpiQuiz: "Quiz Avg (50%)", kpiBeh: "Performance Avg (50%)", kpiImprove: "Weekly Improvement",
     chartHeading: "Weekly Trends & Improvement Analysis", recentExamsHeading: "Accounting Exam Results & Mistake Reviews",
     colEmp: "Accountant", colWeek: "Week", colLevel: "Level", colScore: "Score", colTime: "Duration", colAction: "Mistakes",
-    lblFullName: "Full Name", colStatus: "Status", colManage: "Actions", lblCritAr: "Criterion (Arabic)", lblCritEn: "Criterion (English)",
+    lblFullName: "Full Name", colStatus: "Status", colManage: "Actions", btnBulkReset: "Reset All Accountants Data",
+    lblCritAr: "Criterion (Arabic)", lblCritEn: "Criterion (English)",
     activeCritList: "Active Criteria List", colWeightNow: "Current Weight", importTitle: "Import Questions from Excel / CSV",
     addManualQ: "Add Bilingual Question Manually", colCat: "Category", btnSaveQ: "Save Question", customQTitle: "Custom & Imported Questions",
-    colQText: "Question", reportSub: "50% Quizzes Avg + 50% Behavior Avg", lblShowLb: "Show Ranking to Employees",
-    btnPublishLb: "Publish Monthly Result", btnExportCsv: "Export CSV", colQuiz50: "Quizzes (50%)", colBeh50: "Behavior (50%)", colFinal100: "Final Score",
-    colLogTime: "Timestamp", colLogRole: "Role", colLogAction: "Action", colLogDetails: "Details", btnClose: "Close", btnSaveChanges: "Save Changes"
+    colQText: "Question", reportSub: "50% Quizzes Avg + 50% Performance Avg", lblShowLb: "Show Ranking to Employees",
+    btnPublishLb: "Publish Monthly Result", btnExportCsv: "Export CSV", colQuiz50: "Quizzes (50%)", colBeh50: "Performance (50%)", colFinal100: "Final Score",
+    colLogTime: "Timestamp", colLogRole: "Role", colLogAction: "Action", colLogDetails: "Details", btnClose: "Close", btnSaveChanges: "Save Changes",
+    resetTitle: "Reset / Clear Evaluation Data", lblResetMonth: "Month", lblResetScope: "Week Scope", optAllWeeks: "All Weeks (Complete Clear)",
+    lblResetType: "Data Type to Clear", optBoth: "Both Accounting Quiz + Performance", optExamOnly: "Accounting Quiz Only", optEvalOnly: "Performance Evaluation Only",
+    resetWarn: "Warning: Selected data will be permanently deleted and cannot be undone.", btnConfirmReset: "Confirm Permanent Delete"
   }
 };
 
@@ -64,6 +72,50 @@ let teamChart = null;
 function getCurrentMonthKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function formatMonthLabel(monthKey) {
+  const [y, m] = monthKey.split("-").map(Number);
+  const dt = new Date(y, m - 1, 1);
+  return new Intl.DateTimeFormat(getLang() === "ar" ? "ar-EG" : "en-US", {
+    month: "long",
+    year: "numeric"
+  }).format(dt);
+}
+
+function getAvailableMonths() {
+  const set = new Set();
+  const now = new Date();
+  // إضافة الأشهر من قبل شهرين إلى 12 شهراً قادماً
+  for (let offset = -2; offset <= 12; offset++) {
+    const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
+    set.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
+  allExams.forEach(e => e.monthKey && set.add(e.monthKey));
+  allEvals.forEach(e => e.monthKey && set.add(e.monthKey));
+  return Array.from(set).sort();
+}
+
+function populateMonthSelects() {
+  const months = getAvailableMonths();
+  const curr = getCurrentMonthKey();
+  const isAr = getLang() === "ar";
+
+  const evalMonthSel = document.getElementById("evalMonthSelect");
+  const prevEvalM = evalMonthSel.value || curr;
+  evalMonthSel.innerHTML = months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join("");
+  evalMonthSel.value = months.includes(prevEvalM) ? prevEvalM : curr;
+
+  const repMonthSel = document.getElementById("reportMonthSelect");
+  const prevRepM = repMonthSel.value || curr;
+  repMonthSel.innerHTML = months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join("");
+  repMonthSel.value = months.includes(prevRepM) ? prevRepM : curr;
+
+  const rstMonthSel = document.getElementById("resetMonthSelect");
+  const prevRstM = rstMonthSel.value || curr;
+  rstMonthSel.innerHTML = `<option value="ALL_MONTHS">${isAr ? "جميع الشهور" : "All Months"}</option>` +
+    months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join("");
+  rstMonthSel.value = prevRstM === "ALL_MONTHS" || months.includes(prevRstM) ? prevRstM : curr;
 }
 
 function applyAdminTranslations() {
@@ -88,7 +140,6 @@ document.getElementById("langToggleBtn").addEventListener("click", () => {
   renderAllViews();
 });
 
-// التنقل بين تبويبات لوحة المدير
 document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
   btn.addEventListener("click", () => {
     const tab = btn.getAttribute("data-tab");
@@ -130,11 +181,9 @@ onAuthStateChanged(auth, async (user) => {
 });
 
 async function loadAllAdminData() {
-  // 1. المستخدمين
   const uSnap = await getDocs(collection(db, "users"));
   employees = uSnap.docs.map(d => ({ uid: d.id, ...d.data() })).filter(u => u.role !== "admin");
 
-  // 2. المعايير (وإنشاء المعايير السبعة الافتراضية أول مرة تلقائياً)
   const cSnap = await getDocs(collection(db, "criteria"));
   if (cSnap.empty) {
     for (const c of DEFAULT_CRITERIA) {
@@ -147,18 +196,15 @@ async function loadAllAdminData() {
   }
   criteriaList.sort((a, b) => (a.order || 99) - (b.order || 99));
 
-  // 3. الاختبارات والتقييمات
   const exSnap = await getDocs(collection(db, "exams"));
   allExams = exSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
   const evSnap = await getDocs(collection(db, "evaluations"));
   allEvals = evSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
-  // 4. بنك الأسئلة المخصصة
   const packSnap = await getDoc(doc(db, "question_packs", "custom_pack_1"));
   customPackQuestions = packSnap.exists() && Array.isArray(packSnap.data().items) ? packSnap.data().items : [];
 
-  // 5. إعدادات الترتيب
   const setSnap = await getDoc(doc(db, "settings", "general"));
   document.getElementById("showLeaderboardToggle").checked = setSnap.exists() && setSnap.data().showLeaderboard === true;
 
@@ -167,6 +213,7 @@ async function loadAllAdminData() {
 
 function renderAllViews() {
   populateEmployeeSelects();
+  populateMonthSelects();
   renderDashboard();
   loadSelectedBehaviorEval();
   renderEmployeesTable();
@@ -194,7 +241,6 @@ function populateEmployeeSelects() {
   if (prevEval && employees.some(e => e.uid === prevEval)) evalSel.value = prevEval;
 }
 
-// ================= TAB 1: DASHBOARD & ANALYTICS =================
 document.getElementById("dashEmpFilter").addEventListener("change", renderDashboard);
 
 function renderDashboard() {
@@ -244,7 +290,7 @@ function renderDashboard() {
       labels: [t("week1"), t("week2"), t("week3"), t("week4")],
       datasets: [
         { label: isAr ? "متوسط الاختبارات" : "Quizzes Avg", data: quizWeekly, backgroundColor: "#2457cf", borderRadius: 6 },
-        { label: isAr ? "متوسط السلوك" : "Behavior Avg", data: behWeekly, backgroundColor: "#5ce1ca", borderRadius: 6 }
+        { label: isAr ? "متوسط الأداء" : "Performance Avg", data: behWeekly, backgroundColor: "#5ce1ca", borderRadius: 6 }
       ]
     },
     options: {
@@ -254,7 +300,6 @@ function renderDashboard() {
     }
   });
 
-  // جدول نتائج الاختبارات مع زر عرض أخطاء الموظف
   const body = document.getElementById("examResultsBody");
   body.innerHTML = "";
   const sortedExams = [...mExams].sort((a, b) => (b.completedAtMs || 0) - (a.completedAtMs || 0));
@@ -310,14 +355,15 @@ document.getElementById("closeMistakesModal").addEventListener("click", () => {
   document.getElementById("mistakesModal").classList.add("hidden");
 });
 
-// ================= TAB 2: BEHAVIOR 6-CELL MATRIX =================
+// ================= TAB 2: PERFORMANCE MATRIX (WITH MONTH) =================
 document.getElementById("evalEmpSelect").addEventListener("change", loadSelectedBehaviorEval);
+document.getElementById("evalMonthSelect").addEventListener("change", loadSelectedBehaviorEval);
 document.getElementById("evalWeekSelect").addEventListener("change", loadSelectedBehaviorEval);
 
 function loadSelectedBehaviorEval() {
   const uid = document.getElementById("evalEmpSelect").value;
+  const monthKey = document.getElementById("evalMonthSelect").value || getCurrentMonthKey();
   const week = Number(document.getElementById("evalWeekSelect").value);
-  const monthKey = getCurrentMonthKey();
   const existing = allEvals.find(e => e.uid === uid && e.monthKey === monthKey && e.week === week);
 
   matrixRatings = {};
@@ -378,8 +424,8 @@ function renderMatrix() {
 document.getElementById("saveEvalBtn").addEventListener("click", async () => {
   const uid = document.getElementById("evalEmpSelect").value;
   if (!uid) return;
+  const monthKey = document.getElementById("evalMonthSelect").value || getCurrentMonthKey();
   const week = Number(document.getElementById("evalWeekSelect").value);
-  const monthKey = getCurrentMonthKey();
   const { total, activeCount } = renderMatrix();
   const msg = document.getElementById("evalSaveMsg");
   const isAr = getLang() === "ar";
@@ -408,17 +454,17 @@ document.getElementById("saveEvalBtn").addEventListener("click", async () => {
 
   await writeAuditLog({
     uid: auth.currentUser.uid, username: adminProfile.username, role: "admin",
-    action: "EVAL_SAVE", details: `Saved behavior eval for ${emp?.username} (${monthKey} W${week}): ${payload.totalScore}/100`
+    action: "EVAL_SAVE", details: `Saved performance eval for ${emp?.username} (${monthKey} W${week}): ${payload.totalScore}/100`
   });
 
   msg.className = "alert-msg alert-success";
-  msg.textContent = isAr ? "تم حفظ تقييم الأسبوع بنجاح ✔" : "Weekly evaluation saved ✔";
+  msg.textContent = isAr ? `تم حفظ تقييم (${formatMonthLabel(monthKey)} - ${t("week" + week)}) بنجاح ✔` : `Saved (${formatMonthLabel(monthKey)} - ${t("week" + week)}) ✔`;
   msg.classList.remove("hidden");
   renderDashboard();
   renderMonthlyReport();
 });
 
-// ================= TAB 3: EMPLOYEES CRUD & COOLDOWN OVERRIDE =================
+// ================= TAB 3: EMPLOYEES & RESET DATA =================
 document.getElementById("addEmpForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = document.getElementById("empMsg");
@@ -451,6 +497,87 @@ document.getElementById("addEmpForm").addEventListener("submit", async (e) => {
   }
 });
 
+function openResetModal(targetUid, displayName) {
+  const isAr = getLang() === "ar";
+  document.getElementById("resetTargetUid").value = targetUid;
+  document.getElementById("resetModalTitle").textContent = targetUid === "ALL"
+    ? (isAr ? "تصفير بيانات جميع المحاسبين" : "Reset Data for All Accountants")
+    : (isAr ? `تصفير بيانات: ${displayName}` : `Reset Data: ${displayName}`);
+  document.getElementById("resetMonthSelect").value = getCurrentMonthKey();
+  document.getElementById("resetScopeSelect").value = "ALL";
+  document.getElementById("resetTypeSelect").value = "both";
+  document.getElementById("resetDataModal").classList.remove("hidden");
+}
+
+document.getElementById("bulkResetBtn").addEventListener("click", () => {
+  openResetModal("ALL", "");
+});
+
+document.getElementById("closeResetModal").addEventListener("click", () => {
+  document.getElementById("resetDataModal").classList.add("hidden");
+});
+
+document.getElementById("confirmResetBtn").addEventListener("click", async () => {
+  const targetUid = document.getElementById("resetTargetUid").value;
+  const monthVal = document.getElementById("resetMonthSelect").value;
+  const scopeVal = document.getElementById("resetScopeSelect").value;
+  const typeVal = document.getElementById("resetTypeSelect").value;
+  const isAr = getLang() === "ar";
+
+  const btn = document.getElementById("confirmResetBtn");
+  btn.disabled = true;
+
+  try {
+    let deletedExams = 0;
+    let deletedEvals = 0;
+
+    if (typeVal === "both" || typeVal === "exam") {
+      const toDeleteExams = allExams.filter(ex =>
+        (targetUid === "ALL" || ex.uid === targetUid) &&
+        (monthVal === "ALL_MONTHS" || ex.monthKey === monthVal) &&
+        (scopeVal === "ALL" || Number(ex.week) === Number(scopeVal))
+      );
+      for (const ex of toDeleteExams) {
+        await deleteDoc(doc(db, "exams", ex.id));
+        deletedExams++;
+      }
+      const deletedIds = new Set(toDeleteExams.map(x => x.id));
+      allExams = allExams.filter(ex => !deletedIds.has(ex.id));
+    }
+
+    if (typeVal === "both" || typeVal === "eval") {
+      const toDeleteEvals = allEvals.filter(ev =>
+        (targetUid === "ALL" || ev.uid === targetUid) &&
+        (monthVal === "ALL_MONTHS" || ev.monthKey === monthVal) &&
+        (scopeVal === "ALL" || Number(ev.week) === Number(scopeVal))
+      );
+      for (const ev of toDeleteEvals) {
+        await deleteDoc(doc(db, "evaluations", ev.id));
+        deletedEvals++;
+      }
+      const deletedIds = new Set(toDeleteEvals.map(x => x.id));
+      allEvals = allEvals.filter(ev => !deletedIds.has(ev.id));
+    }
+
+    const empName = targetUid === "ALL" ? "ALL" : (employees.find(e => e.uid === targetUid)?.username || targetUid);
+    await writeAuditLog({
+      uid: auth.currentUser.uid, username: adminProfile.username, role: "admin",
+      action: "DATA_RESET",
+      details: `Target=${empName} | Month=${monthVal} | Week=${scopeVal} | Type=${typeVal} | Deleted ${deletedExams} exams, ${deletedEvals} evals`
+    });
+
+    document.getElementById("resetDataModal").classList.add("hidden");
+    renderAllViews();
+    alert(isAr
+      ? `تم المسح بنجاح ✔ (حُذف ${deletedExams} اختبار و ${deletedEvals} تقييم أداء)`
+      : `Reset complete ✔ (Deleted ${deletedExams} exams & ${deletedEvals} evaluations)`);
+  } catch (err) {
+    alert("Error: " + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
 function renderEmployeesTable() {
   const isAr = getLang() === "ar";
   const body = document.getElementById("employeesTableBody");
@@ -469,6 +596,7 @@ function renderEmployeesTable() {
       <td class="flex gap-2" style="flex-wrap:wrap;">
         <button class="btn btn-sm edit-btn">${isAr ? "تعديل" : "Edit"}</button>
         <button class="btn btn-sm btn-success unlock-btn">${isAr ? "فتح التقييم القادم" : "Unlock Next Week"}</button>
+        <button class="btn btn-sm btn-danger reset-btn">${isAr ? "تصفير البيانات" : "Reset Data"}</button>
       </td>
     `;
     tr.querySelector(".edit-btn").onclick = () => {
@@ -488,6 +616,7 @@ function renderEmployeesTable() {
       });
       alert(isAr ? `تم فتح التقييم القادم للمحاسب (${emp.name}) فوراً!` : `Next assessment unlocked for ${emp.name}!`);
     };
+    tr.querySelector(".reset-btn").onclick = () => openResetModal(emp.uid, emp.name);
     body.appendChild(tr);
   });
 }
@@ -562,7 +691,7 @@ function renderCriteriaTable() {
   });
 }
 
-// ================= TAB 5: QUESTIONS BANK & EXCEL/CSV IMPORT =================
+// ================= TAB 5: QUESTIONS BANK =================
 function renderQuestionsTab() {
   const isAr = getLang() === "ar";
   const totalBuiltIn = CONCEPT_QUESTIONS.length;
@@ -691,9 +820,11 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
   }
 });
 
-// ================= TAB 6: MONTHLY REPORT (WEEK 4) =================
+// ================= TAB 6: MONTHLY REPORT (WITH MONTH SELECT) =================
+document.getElementById("reportMonthSelect").addEventListener("change", renderMonthlyReport);
+
 function computeMonthlyRows() {
-  const monthKey = getCurrentMonthKey();
+  const monthKey = document.getElementById("reportMonthSelect").value || getCurrentMonthKey();
   return employees.map(emp => {
     const ex = allExams.filter(e => e.uid === emp.uid && e.monthKey === monthKey && e.status === "completed");
     const ev = allEvals.filter(e => e.uid === emp.uid && e.monthKey === monthKey);
@@ -724,9 +855,10 @@ function renderMonthlyReport() {
 
 document.getElementById("publishReportBtn").addEventListener("click", async () => {
   const showLeaderboard = document.getElementById("showLeaderboardToggle").checked;
+  const monthKey = document.getElementById("reportMonthSelect").value || getCurrentMonthKey();
   const rows = computeMonthlyRows();
   await setDoc(doc(db, "settings", "general"), { showLeaderboard });
-  await setDoc(doc(db, "settings", "leaderboard"), { monthKey: getCurrentMonthKey(), rows });
+  await setDoc(doc(db, "settings", "leaderboard"), { monthKey, rows });
 
   const msg = document.getElementById("reportMsg");
   msg.className = "alert-msg alert-success";
@@ -735,11 +867,12 @@ document.getElementById("publishReportBtn").addEventListener("click", async () =
 });
 
 document.getElementById("exportReportCsvBtn").addEventListener("click", () => {
+  const monthKey = document.getElementById("reportMonthSelect").value || getCurrentMonthKey();
   const rows = computeMonthlyRows();
   const ws = XLSX.utils.json_to_sheet(rows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Monthly_Report");
-  XLSX.writeFile(wb, `sarah_academy_report_${getCurrentMonthKey()}.xlsx`);
+  XLSX.writeFile(wb, `sarah_academy_report_${monthKey}.xlsx`);
 });
 
 // ================= TAB 7: AUDIT LOGS =================

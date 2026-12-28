@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكاديمية سارة تك | Sarah Tech Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-top-controls">
+      <button class="btn btn-sm" id="themeToggleBtn">🌙 ثيم غامق</button>
+      <button class="btn btn-sm" id="langToggleBtn">🌐 English</button>
+    </div>
+
+    <div class="login-card">
+      <div class="login-hero">
+        <div style="width:100%; display:flex; justify-content:center; margin-top:10px;">
+          <svg width="260" height="200" viewBox="0 0 360 240" fill="none">
+            <polygon points="180,55 310,108 180,160 50,108" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" fill="rgba(255,255,255,0.03)"/>
+            <polygon points="180,82 310,135 180,187 50,135" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" fill="rgba(255,255,255,0.03)"/>
+            <polygon points="180,109 310,162 180,214 50,162" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" fill="rgba(255,255,255,0.03)"/>
+            <polyline points="92,148 150,118 202,130 268,78" stroke="#5ce1ca" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="92" cy="148" r="6" fill="#5ce1ca"/>
+            <circle cx="150" cy="118" r="6" fill="#5ce1ca"/>
+            <circle cx="202" cy="130" r="6" fill="#5ce1ca"/>
+            <circle cx="268" cy="78" r="8" fill="#5ce1ca"/>
+          </svg>
+        </div>
+        <div>
+          <h1 data-i18n="brandName">أكاديمية سارة تك</h1>
+          <p data-i18n="brandSub">منصة تقييم وتطوير الأداء المحاسبي والسلوكي</p>
+        </div>
+        <div class="hero-footer">SARAH TECH / ACADEMY 1.0</div>
+      </div>
+
+      <div class="login-form-side">
+        <div class="login-brand-row">
+          <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+            <path d="M12 10L28 6L22 18L8 22L12 10Z" fill="#2457cf"/>
+            <path d="M18 20L32 16L26 30L10 34L18 20Z" fill="#5ce1ca"/>
+          </svg>
+          <strong>SarahTech</strong>
+          <span class="badge-academy">ACADEMY</span>
+        </div>
+
+        <h2 class="form-title" data-i18n="loginTitle">تسجيل الدخول</h2>
+        <p class="form-sub" data-i18n="loginSub">استخدم اسم المستخدم وكلمة المرور للدخول إلى التقييم ولوحة الأداء.</p>
+
+        <div id="loginError" class="alert-msg alert-error hidden"></div>
+
+        <form id="loginForm">
+          <div class="field">
+            <label data-i18n="username">اسم المستخدم</label>
+            <input id="usernameInput" class="input" type="text" autocomplete="username" placeholder="admin" required />
+          </div>
+
+          <div class="field">
+            <label data-i18n="password">كلمة المرور</label>
+            <div class="pass-wrap">
+              <input id="passwordInput" class="input" type="password" autocomplete="current-password" required />
+              <button type="button" id="togglePassBtn" class="pass-toggle" data-i18n="show">عرض</button>
+            </div>
+          </div>
+
+          <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%; padding:13px;" data-i18n="signIn">دخول ←</button>
+        </form>
+
+        <p class="text-muted mt-4" style="text-align:center;" data-i18n="loginFooter">نظام التقييم الموحد • اختبارات أسبوعية وتطوير مستمر</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { auth, db, usernameToEmail, writeAuditLog } from "./js/firebase-config.js";
+    import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { applyLanguage, applyTheme, getLang, getTheme, t } from "./js/i18n.js";
+
+    applyLanguage(getLang());
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      applyTheme(getTheme() === "light" ? "dark" : "light");
+    });
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      applyLanguage(getLang() === "ar" ? "en" : "ar");
+    });
+
+    const passInput = document.getElementById("passwordInput");
+    const togglePassBtn = document.getElementById("togglePassBtn");
+    togglePassBtn.addEventListener("click", () => {
+      const isPass = passInput.type === "password";
+      passInput.type = isPass ? "text" : "password";
+      togglePassBtn.textContent = isPass ? t("hide") : t("show");
+    });
+
+    function showError(msg) {
+      const box = document.getElementById("loginError");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+    }
+
+    async function redirectByRole(user) {
+      const snap = await getDoc(doc(db, "users", user.uid));
+      if (!snap.exists()) {
+        await signOut(auth);
+        showError(t("errInvalid"));
+        return;
+      }
+      const data = snap.data();
+      if (data.active === false) {
+        await signOut(auth);
+        showError(t("errInactive"));
+        return;
+      }
+      window.location.href = data.role === "admin" ? "admin.html" : "employee.html";
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        await redirectByRole(user);
+      }
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("loginError").classList.add("hidden");
+      const userVal = document.getElementById("usernameInput").value.trim();
+      const passVal = passInput.value;
+
+      if (!userVal || !passVal) return showError(t("errEmpty"));
+
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      try {
+        const email = usernameToEmail(userVal);
+        const cred = await signInWithEmailAndPassword(auth, email, passVal);
+        const snap = await getDoc(doc(db, "users", cred.user.uid));
+        const profile = snap.exists() ? snap.data() : { username: userVal, role: "employee" };
+
+        if (profile.active === false) {
+          await signOut(auth);
+          showError(t("errInactive"));
+          btn.disabled = false;
+          return;
+        }
+
+        await writeAuditLog({
+          uid: cred.user.uid,
+          username: profile.username || userVal,
+          role: profile.role || "employee",
+          action: "LOGIN",
+          details: `Signed in (${getLang().toUpperCase()})`
+        });
+
+        window.location.href = profile.role === "admin" ? "admin.html" : "employee.html";
+      } catch (err) {
+        console.error(err);
+        showError(t("errInvalid"));
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

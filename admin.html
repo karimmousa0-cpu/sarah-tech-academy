@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكاديمية سارة تك | لوحة المدير</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+            <path d="M12 10L28 6L22 18L8 22L12 10Z" fill="#3b82f6"/>
+            <path d="M18 20L32 16L26 30L10 34L18 20Z" fill="#5ce1ca"/>
+          </svg>
+          <div>
+            <div style="font-weight:800; font-size:1rem;" data-i18n="brandName">أكاديمية سارة تك</div>
+            <span class="badge-academy" style="color:#5ce1ca;">ADMIN</span>
+          </div>
+        </div>
+
+        <div style="padding:10px 12px; background:rgba(255,255,255,0.08); border-radius:12px; margin-bottom:14px;">
+          <div id="adminNameDisplay" style="font-weight:800; font-size:0.95rem;">...</div>
+          <div style="font-size:0.78rem; color:#5ce1ca;" data-i18n="navAdminPanel">لوحة المدير</div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-tab="dashboard" data-i18n="navDashboard">المؤشرات والتحليل</button>
+          <button class="nav-btn" data-tab="behavior" data-i18n="navBehaviorEval">تقييم السلوك (6 خلايا)</button>
+          <button class="nav-btn" data-tab="employees" data-i18n="navEmployees">إدارة المحاسبين</button>
+          <button class="nav-btn" data-tab="criteria" data-i18n="navCriteria">إدارة المعايير</button>
+          <button class="nav-btn" data-tab="questions" data-i18n="navQuestions">بنك الأسئلة والإكسيل</button>
+          <button class="nav-btn" data-tab="report" data-i18n="navMonthlyReport">التقرير النهائي (الأسبوع 4)</button>
+          <button class="nav-btn" data-tab="logs" data-i18n="navLogs">سجل الحركات (LOG)</button>
+        </nav>
+      </div>
+
+      <button class="nav-btn" id="logoutBtn" style="color:#fecaca; margin-top:14px;" data-i18n="logout">تسجيل الخروج</button>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <h2 id="pageHeaderTitle" style="font-size:1.2rem; font-weight:800;" data-i18n="navDashboard">المؤشرات والتحليل</h2>
+        <div class="flex gap-2">
+          <button class="btn btn-sm" id="themeToggleBtn">🌙 ثيم غامق</button>
+          <button class="btn btn-sm" id="langToggleBtn">🌐 English</button>
+        </div>
+      </header>
+
+      <main class="content-pad">
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label" data-tr="kpiEmp">إجمالي المحاسبين</div>
+              <div class="kpi-val" id="kpiEmpCount">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-tr="kpiQuiz">متوسط الاختبارات (50%)</div>
+              <div class="kpi-val mint" id="kpiTeamQuiz">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-tr="kpiBeh">متوسط السلوك (50%)</div>
+              <div class="kpi-val" id="kpiTeamBeh">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" data-tr="kpiImprove">نسبة التحسن الأسبوعي</div>
+              <div class="kpi-val mint" id="kpiTeamImprove">--</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="flex justify-between items-center mb-3" style="flex-wrap:wrap; gap:10px;">
+              <h3 style="font-size:1.05rem; font-weight:800;" data-tr="chartHeading">مقارنة النسب الأسبوعية والاستجابة للتحسن</h3>
+              <select id="dashEmpFilter" class="select" style="width:auto; min-width:220px;"></select>
+            </div>
+            <div style="height:290px;"><canvas id="teamWeeklyChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-tr="recentExamsHeading">نتائج الاختبارات المحاسبية ومراجعة أخطاء المحاسبين</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-tr="colEmp">المحاسب</th>
+                    <th data-tr="colWeek">الأسبوع</th>
+                    <th data-tr="colLevel">المستوى</th>
+                    <th data-tr="colScore">الدرجة</th>
+                    <th data-tr="colTime">الوقت</th>
+                    <th data-tr="colAction">تفاصيل الأخطاء</th>
+                  </tr>
+                </thead>
+                <tbody id="examResultsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: BEHAVIOR EVALUATION (6-CELL MATRIX) -->
+        <section id="tab-behavior" class="hidden">
+          <div class="card">
+            <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:12px;">
+              <div class="flex gap-2" style="flex-wrap:wrap; flex:1;">
+                <select id="evalEmpSelect" class="select" style="max-width:260px;"></select>
+                <select id="evalWeekSelect" class="select" style="max-width:190px;">
+                  <option value="1" data-i18n="week1">الأسبوع الأول</option>
+                  <option value="2" data-i18n="week2">الأسبوع الثاني</option>
+                  <option value="3" data-i18n="week3">الأسبوع الثالث</option>
+                  <option value="4" data-i18n="week4">الأسبوع الرابع</option>
+                </select>
+              </div>
+              <div style="background:linear-gradient(135deg, var(--navy-grad-top), var(--brand-blue)); color:#fff; padding:10px 18px; border-radius:12px; font-weight:800;">
+                <span data-i18n="behaviorScore">درجة السلوك المحسوبة:</span>
+                <span id="liveBehScore">0.00</span> / 100
+              </div>
+            </div>
+
+            <div id="matrixContainer"></div>
+
+            <div class="field mt-4">
+              <label data-i18n="feedbackLabel">ملاحظات المدير للموظف (Feedback):</label>
+              <textarea id="evalFeedbackInput" class="textarea" rows="3"></textarea>
+            </div>
+
+            <div id="evalSaveMsg" class="alert-msg hidden"></div>
+            <button id="saveEvalBtn" class="btn btn-primary" style="width:100%;" data-i18n="saveEval">حفظ تقييم الأسبوع</button>
+          </div>
+        </section>
+
+        <!-- TAB 3: EMPLOYEES MANAGEMENT -->
+        <section id="tab-employees" class="hidden">
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:14px;" data-i18n="addEmployee">إضافة محاسب جديد</h3>
+            <form id="addEmpForm" class="grid-2">
+              <div class="field">
+                <label data-tr="lblFullName">الاسم بالكامل</label>
+                <input id="newEmpName" class="input" required />
+              </div>
+              <div class="field">
+                <label data-i18n="username">اسم المستخدم</label>
+                <input id="newEmpUsername" class="input" placeholder="ahmed.ali" required />
+              </div>
+              <div class="field">
+                <label data-i18n="password">كلمة المرور</label>
+                <input id="newEmpPassword" class="input" type="password" minlength="6" required />
+              </div>
+              <div class="field">
+                <label data-tr="colLevel">المستوى</label>
+                <select id="newEmpLevel" class="select">
+                  <option value="beginner" data-i18n="beginner">مبتدئ</option>
+                  <option value="intermediate" data-i18n="intermediate">متوسط</option>
+                  <option value="pro" data-i18n="pro">محترف</option>
+                </select>
+              </div>
+              <div style="grid-column:1/-1;">
+                <div id="empMsg" class="alert-msg hidden"></div>
+                <button type="submit" class="btn btn-primary" data-i18n="addEmployee">إضافة محاسب جديد</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-i18n="navEmployees">إدارة المحاسبين</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-tr="colEmp">المحاسب</th>
+                    <th data-i18n="username">اسم المستخدم</th>
+                    <th data-tr="colLevel">المستوى</th>
+                    <th data-tr="colStatus">الحالة</th>
+                    <th data-tr="colManage">التحكم</th>
+                  </tr>
+                </thead>
+                <tbody id="employeesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: CRITERIA MANAGEMENT -->
+        <section id="tab-criteria" class="hidden">
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-i18n="addCriterion">إضافة معيار جديد</h3>
+            <form id="addCritForm" class="grid-2">
+              <div class="field">
+                <label data-tr="lblCritAr">اسم المعيار (بالعربية)</label>
+                <input id="newCritAr" class="input" required />
+              </div>
+              <div class="field">
+                <label data-tr="lblCritEn">اسم المعيار (بالإنجليزية)</label>
+                <input id="newCritEn" class="input" required />
+              </div>
+              <div style="grid-column:1/-1;">
+                <button type="submit" class="btn btn-primary" data-i18n="addCriterion">إضافة معيار جديد</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-tr="activeCritList">قائمة المعايير الحالية</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th data-tr="lblCritAr">بالعربية</th>
+                    <th data-tr="lblCritEn">بالإنجليزية</th>
+                    <th data-tr="colWeightNow">الوزن الحالي</th>
+                    <th data-tr="colManage">التحكم</th>
+                  </tr>
+                </thead>
+                <tbody id="criteriaTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: QUESTIONS BANK & EXCEL IMPORT -->
+        <section id="tab-questions" class="hidden">
+          <div class="card">
+            <div class="flex justify-between items-center mb-3" style="flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 style="font-size:1.05rem; font-weight:800;" data-tr="importTitle">استيراد أسئلة من ملف Excel / CSV</h3>
+                <p class="text-muted" id="qStatsSummary"></p>
+              </div>
+              <button class="btn btn-sm" id="downloadTemplateBtn" data-i18n="exportExcelTemplate">تحميل نموذج Excel / CSV</button>
+            </div>
+            <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" class="input" />
+            <div id="importMsg" class="alert-msg hidden mt-2"></div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:14px;" data-tr="addManualQ">إضافة سؤال يدوي (ثنائي اللغة)</h3>
+            <form id="addQForm" class="grid-2">
+              <div class="field">
+                <label data-tr="colLevel">المستوى</label>
+                <select id="qLevel" class="select">
+                  <option value="beginner" data-i18n="beginner">مبتدئ</option>
+                  <option value="intermediate" data-i18n="intermediate">متوسط</option>
+                  <option value="pro" data-i18n="pro">محترف</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-tr="colCat">التخصص المحاسبي</label>
+                <select id="qCat" class="select">
+                  <option value="income_statement">قائمة الدخل / Income Statement</option>
+                  <option value="balance_sheet">الميزانية العمومية / Balance Sheet</option>
+                  <option value="journal_entries">القيود اليومية / Journal Entries</option>
+                  <option value="cash_flow">التدفقات النقدية / Cash Flows</option>
+                  <option value="cost_inventory">المخزون والإهلاك / Inventory & Cost</option>
+                  <option value="tax_audit">الضرائب والمراجعة / Tax & Audit</option>
+                </select>
+              </div>
+              <div class="field"><label>السؤال (عربي)</label><input id="qArText" class="input" required /></div>
+              <div class="field"><label>Question (English)</label><input id="qEnText" class="input" required /></div>
+              <div class="field"><label>الإجابة الصحيحة (عربي)</label><input id="qAr0" class="input" required /></div>
+              <div class="field"><label>Correct Answer (EN)</label><input id="qEn0" class="input" required /></div>
+              <div class="field"><label>التمويه القريب (عربي)</label><input id="qAr1" class="input" required /></div>
+              <div class="field"><label>Close Distractor (EN)</label><input id="qEn1" class="input" required /></div>
+              <div class="field"><label>خطأ 1 (عربي)</label><input id="qAr2" class="input" required /></div>
+              <div class="field"><label>Wrong 1 (EN)</label><input id="qEn2" class="input" required /></div>
+              <div class="field"><label>خطأ 2 (عربي)</label><input id="qAr3" class="input" required /></div>
+              <div class="field"><label>Wrong 2 (EN)</label><input id="qEn3" class="input" required /></div>
+              <div class="field"><label>توضيح الإجابة (عربي - اختياري)</label><input id="qArExp" class="input" /></div>
+              <div class="field"><label>Explanation (EN - Optional)</label><input id="qEnExp" class="input" /></div>
+              <div style="grid-column:1/-1;"><button type="submit" class="btn btn-primary" data-tr="btnSaveQ">حفظ السؤال في البنك</button></div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-tr="customQTitle">الأسئلة المضافة والمستوردة</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-tr="colLevel">المستوى</th>
+                    <th data-tr="colCat">التخصص</th>
+                    <th data-tr="colQText">السؤال</th>
+                    <th data-tr="colManage">حذف</th>
+                  </tr>
+                </thead>
+                <tbody id="customQuestionsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: MONTHLY REPORT (WEEK 4) -->
+        <section id="tab-report" class="hidden">
+          <div class="card">
+            <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:12px;">
+              <div>
+                <h3 style="font-size:1.1rem; font-weight:800;" data-i18n="navMonthlyReport">التقرير النهائي (الأسبوع 4)</h3>
+                <p class="text-muted" data-tr="reportSub">50% متوسط الاختبارات + 50% متوسط السلوك والأداء</p>
+              </div>
+              <div class="flex gap-2" style="flex-wrap:wrap; align-items:center;">
+                <label class="flex items-center gap-2" style="font-size:0.86rem; font-weight:700; cursor:pointer;">
+                  <input type="checkbox" id="showLeaderboardToggle" />
+                  <span data-tr="lblShowLb">إظهار الترتيب للمحاسبين</span>
+                </label>
+                <button class="btn btn-primary btn-sm" id="publishReportBtn" data-tr="btnPublishLb">اعتماد نتيجة الشهر</button>
+                <button class="btn btn-sm" id="exportReportCsvBtn" data-tr="btnExportCsv">تصدير Excel</button>
+              </div>
+            </div>
+            <div id="reportMsg" class="alert-msg hidden"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th data-tr="colEmp">المحاسب</th>
+                    <th data-tr="colLevel">المستوى</th>
+                    <th data-tr="colQuiz50">الاختبارات (50%)</th>
+                    <th data-tr="colBeh50">السلوك (50%)</th>
+                    <th data-tr="colFinal100">النتيجة النهائية</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: AUDIT LOGS -->
+        <section id="tab-logs" class="hidden">
+          <div class="card">
+            <div class="flex justify-between items-center mb-3" style="flex-wrap:wrap; gap:10px;">
+              <h3 style="font-size:1.05rem; font-weight:800;" data-i18n="navLogs">سجل الحركات (LOG)</h3>
+              <div class="flex gap-2" style="flex-wrap:wrap;">
+                <input id="logSearchInput" class="input" style="width:180px;" placeholder="بحث بالمستخدم..." />
+                <select id="logActionFilter" class="select" style="width:170px;">
+                  <option value="">كل الحركات / All</option>
+                  <option value="LOGIN">LOGIN</option>
+                  <option value="EXAM_START">EXAM_START</option>
+                  <option value="EXAM_COMPLETE">EXAM_COMPLETE</option>
+                  <option value="EXAM_TIMEOUT">EXAM_TIMEOUT</option>
+                  <option value="TAB_SWITCH_DURING_EXAM">TAB_SWITCH</option>
+                  <option value="EVAL_SAVE">EVAL_SAVE</option>
+                  <option value="USER_CREATE">USER_CREATE</option>
+                  <option value="USER_EDIT">USER_EDIT</option>
+                  <option value="QUESTIONS_IMPORT">QUESTIONS_IMPORT</option>
+                </select>
+                <button class="btn btn-sm" id="refreshLogsBtn">↻</button>
+                <button class="btn btn-primary btn-sm" id="exportLogsCsvBtn" data-i18n="exportLog">تصدير ملف LOG (CSV)</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-tr="colLogTime">الوقت</th>
+                    <th data-i18n="username">المستخدم</th>
+                    <th data-tr="colLogRole">الدور</th>
+                    <th data-tr="colLogAction">الحركة</th>
+                    <th data-tr="colLogDetails">التفاصيل</th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Edit Employee Modal -->
+  <div id="editEmpModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:14px;" data-i18n="editEmployee">تعديل بيانات المحاسب</h3>
+      <input type="hidden" id="editEmpUid" />
+      <div class="field">
+        <label data-tr="lblFullName">الاسم بالكامل</label>
+        <input id="editEmpName" class="input" />
+      </div>
+      <div class="field">
+        <label data-tr="colLevel">المستوى</label>
+        <select id="editEmpLevel" class="select">
+          <option value="beginner" data-i18n="beginner">مبتدئ</option>
+          <option value="intermediate" data-i18n="intermediate">متوسط</option>
+          <option value="pro" data-i18n="pro">محترف</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-tr="colStatus">الحالة</label>
+        <select id="editEmpActive" class="select">
+          <option value="true">نشط / Active</option>
+          <option value="false">موقوف / Disabled</option>
+        </select>
+      </div>
+      <div class="flex justify-between mt-4">
+        <button class="btn" id="closeEditEmpModal" data-tr="btnClose">إغلاق</button>
+        <button class="btn btn-primary" id="saveEditEmpBtn" data-tr="btnSaveChanges">حفظ التعديلات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Exam Mistakes Modal -->
+  <div id="mistakesModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="flex justify-between items-center mb-3">
+        <h3 id="mistakesModalTitle" style="font-size:1.1rem; font-weight:800;">تفاصيل الأخطاء</h3>
+        <button class="btn btn-sm" id="closeMistakesModal">✕</button>
+      </div>
+      <div id="mistakesModalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

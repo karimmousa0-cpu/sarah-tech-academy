@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أكاديمية سارة تك | التقييم</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-brand">
+          <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+            <path d="M12 10L28 6L22 18L8 22L12 10Z" fill="#3b82f6"/>
+            <path d="M18 20L32 16L26 30L10 34L18 20Z" fill="#5ce1ca"/>
+          </svg>
+          <div>
+            <div style="font-weight:800; font-size:1rem;" data-i18n="brandName">أكاديمية سارة تك</div>
+            <span class="badge-academy" style="color:#5ce1ca;">ACADEMY</span>
+          </div>
+        </div>
+
+        <div style="padding:10px 12px; background:rgba(255,255,255,0.08); border-radius:12px; margin-bottom:16px;">
+          <div id="empNameDisplay" style="font-weight:800; font-size:0.95rem;">...</div>
+          <div style="font-size:0.78rem; color:#5ce1ca; margin-top:2px;" id="empLevelDisplay">...</div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-tab="assessment" data-i18n="navAssessment">التقييم</button>
+          <button class="nav-btn" data-tab="progress" data-i18n="navMyProgress">نتائجي وتقاريري</button>
+        </nav>
+      </div>
+
+      <button class="nav-btn" id="logoutBtn" style="color:#fecaca;" data-i18n="logout">تسجيل الخروج</button>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <h2 id="pageHeaderTitle" style="font-size:1.2rem; font-weight:800;" data-i18n="navAssessment">التقييم</h2>
+        <div class="flex gap-2">
+          <button class="btn btn-sm" id="themeToggleBtn">🌙 ثيم غامق</button>
+          <button class="btn btn-sm" id="langToggleBtn">🌐 English</button>
+        </div>
+      </header>
+
+      <main class="content-pad">
+        <!-- TAB 1: ASSESSMENT -->
+        <section id="tab-assessment">
+          <!-- Lobby -->
+          <div id="examLobby" class="card">
+            <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 id="lobbyTitle" style="font-size:1.15rem; font-weight:800;">التقييم المحاسبي الأسبوعي</h3>
+                <p class="text-muted" id="lobbyMonthLabel"></p>
+              </div>
+              <span class="badge badge-academy" id="lobbyLevelBadge">...</span>
+            </div>
+
+            <div id="weeksGrid" class="kpi-grid"></div>
+
+            <!-- Cooldown Countdown Box -->
+            <div id="cooldownBox" class="alert-msg hidden" style="background:rgba(245,158,11,0.12); border:1px solid var(--gold); color:var(--text-main); text-align:center; padding:18px;">
+              <div style="font-weight:800; font-size:1rem;" id="cooldownTitle"></div>
+              <div id="cooldownTimer" style="font-size:1.55rem; font-weight:800; color:var(--gold); margin-top:6px; font-variant-numeric:tabular-nums;"></div>
+            </div>
+
+            <div id="lobbyActionArea" class="mt-4">
+              <button id="startExamBtn" class="btn btn-primary" style="width:100%; padding:14px; font-size:1rem;" data-i18n="startExam">
+                بدء التقييم الأسبوعي (45 دقيقة • 20 سؤال)
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Millionaire Quiz -->
+          <div id="examStage" class="quiz-layout hidden">
+            <div class="quiz-stage">
+              <div>
+                <div class="quiz-top">
+                  <span class="pill-info" id="qMetaPill">...</span>
+                  <span class="pill-info" id="qCounterPill">...</span>
+                  <span class="pill-info timer-pill" id="examTimerPill">⏱ 45:00</span>
+                </div>
+
+                <div class="question-box" id="questionTextBox">...</div>
+
+                <div class="options-grid" id="optionsGrid"></div>
+
+                <div id="instantFeedback" style="margin-top:16px; text-align:center; font-size:0.9rem; font-weight:700; min-height:24px; color:var(--mint);"></div>
+              </div>
+
+              <div class="flex justify-between items-center mt-4" style="font-size:0.86rem; color:rgba(255,255,255,0.8);">
+                <span id="scoreNowText"></span>
+                <span id="autoSaveHint" style="color:var(--mint);"></span>
+              </div>
+            </div>
+
+            <aside class="card" style="margin-bottom:0;">
+              <div style="font-weight:800; font-size:0.95rem; margin-bottom:12px; text-align:center;" data-i18n="ladderTitle">سلم أسئلة التقييم (20 سؤال)</div>
+              <div class="ladder-list" id="ladderList"></div>
+            </aside>
+          </div>
+
+          <!-- Post-Exam Result & Mistakes Review -->
+          <div id="examResultBox" class="card hidden">
+            <div style="text-align:center; padding-bottom:20px; border-bottom:1px solid var(--border-color);">
+              <h2 style="font-size:1.5rem; font-weight:800; color:var(--brand-blue);" data-i18n="examFinished">انتهى التقييم الأسبوعي!</h2>
+              <div style="font-size:2.6rem; font-weight:800; color:var(--mint-text); margin:10px 0;" id="finalScoreBig">0 / 100</div>
+              <div class="text-muted" id="finalTimeSpent"></div>
+            </div>
+
+            <div class="mt-4">
+              <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:12px;" data-i18n="mistakesReview">مراجعة الأسئلة الخاطئة</h3>
+              <div id="mistakesList"></div>
+              <button id="backToLobbyBtn" class="btn btn-primary mt-4" style="width:100%;"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MY RESULTS & PROGRESS -->
+        <section id="tab-progress" class="hidden">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label" id="lblKpiQuiz">متوسط الاختبارات (50%)</div>
+              <div class="kpi-val" id="kpiQuizAvg">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" id="lblKpiBeh">متوسط السلوك (50%)</div>
+              <div class="kpi-val mint" id="kpiBehAvg">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" id="lblKpiTotal">النتيجة الشهرية الإجمالية</div>
+              <div class="kpi-val" id="kpiTotalAvg">--</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label" id="lblKpiTrend">معدل التحسن</div>
+              <div class="kpi-val mint" id="kpiTrend">--</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 id="chartTitle" style="font-size:1.05rem; font-weight:800; margin-bottom:14px;">مقارنة الأداء الأسبوعي</h3>
+            <div style="height:280px;"><canvas id="empProgressChart"></canvas></div>
+          </div>
+
+          <div class="card">
+            <h3 id="weeklyCardsTitle" style="font-size:1.05rem; font-weight:800; margin-bottom:14px;">تفاصيل الأسابيع وملاحظات المدير</h3>
+            <div id="weeklyDetailsList"></div>
+          </div>
+
+          <div id="leaderboardCard" class="card hidden">
+            <h3 id="leaderboardTitle" style="font-size:1.05rem; font-weight:800; margin-bottom:14px;">الترتيب العام للشهر</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th id="thName">الاسم</th>
+                    <th id="thScore">النتيجة النهائية</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="js/employee.js"></script>
+</body>
+</html>

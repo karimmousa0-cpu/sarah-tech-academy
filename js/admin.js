@@ -28,32 +28,36 @@ const DEFAULT_CRITERIA = [
 
 const ADMIN_TR = {
   ar: {
-    kpiEmp: "إجمالي المحاسبين", kpiQuiz: "متوسط الاختبارات (50%)", kpiBeh: "متوسط الأداء (50%)", kpiImprove: "نسبة التحسن الأسبوعي",
-    chartHeading: "مقارنة النسب الأسبوعية والاستجابة للتحسن", recentExamsHeading: "نتائج الاختبارات المحاسبية ومراجعة أخطاء المحاسبين",
-    colEmp: "المحاسب", colWeek: "الأسبوع", colLevel: "المستوى", colScore: "الدرجة", colTime: "الوقت", colAction: "تفاصيل الأخطاء",
+    kpiEmp: "المحاسبين الحاليين", kpiQuiz: "متوسط الاختبارات (50%)", kpiBeh: "متوسط الأداء (50%)", kpiImprove: "نسبة التحسن الأسبوعي",
+    chartHeading: "مقارنة النسب الأسبوعية والاستجابة للتحسن", recentExamsHeading: "نتائج اختبارات المحاسبين الحاليين",
+    interviewExamsHeading: "نتائج اختبارات المتقدمين للوظائف (الإنترفيو)",
+    colEmp: "المحاسب", colCandidate: "المتقدم للوظيفة", colWeek: "الأسبوع", colLevel: "المستوى", colScore: "الدرجة", colTime: "الوقت",
+    colDate: "التاريخ", colAction: "الأخطاء والطباعة", colPrint: "طباعة / PDF",
     lblFullName: "الاسم بالكامل", colStatus: "الحالة", colManage: "التحكم", btnBulkReset: "تصفير بيانات جميع المحاسبين",
     lblCritAr: "اسم المعيار (بالعربية)", lblCritEn: "اسم المعيار (بالإنجليزية)",
     activeCritList: "قائمة المعايير الحالية", colWeightNow: "الوزن الحالي", importTitle: "استيراد أسئلة من ملف Excel / CSV",
     addManualQ: "إضافة سؤال يدوي (ثنائي اللغة)", colCat: "التخصص المحاسبي", btnSaveQ: "حفظ السؤال في البنك", customQTitle: "الأسئلة المضافة والمستوردة",
-    colQText: "السؤال", reportSub: "50% متوسط الاختبارات + 50% متوسط الأداء", lblShowLb: "إظهار الترتيب للمحاسبين",
+    colQText: "السؤال", reportSub: "50% متوسط الاختبارات + 50% متوسط الأداء (للموظفين الحاليين)", lblShowLb: "إظهار الترتيب للمحاسبين",
     btnPublishLb: "اعتماد نتيجة الشهر", btnExportCsv: "تصدير Excel", colQuiz50: "الاختبارات (50%)", colBeh50: "الأداء (50%)", colFinal100: "النتيجة النهائية",
     colLogTime: "الوقت", colLogRole: "الدور", colLogAction: "الحركة", colLogDetails: "التفاصيل", btnClose: "إغلاق", btnSaveChanges: "حفظ التعديلات",
-    resetTitle: "تصفير / مسح بيانات التقييم", lblResetMonth: "الشهر", lblResetScope: "نطاق الأسابيع", optAllWeeks: "جميع الأسابيع (مسح كامل)",
+    resetTitle: "تصفير / مسح بيانات التقييم", lblResetMonth: "الشهر / النوع", lblResetScope: "نطاق الأسابيع", optAllWeeks: "جميع الأسابيع (مسح كامل)",
     lblResetType: "نوع البيانات المراد مسحها", optBoth: "الاختبار المحاسبي + تقييم الأداء معاً", optExamOnly: "الاختبار المحاسبي فقط", optEvalOnly: "تقييم الأداء فقط",
     resetWarn: "تنبيه: سيتم حذف البيانات المحددة نهائياً ولا يمكن التراجع بعد التأكيد.", btnConfirmReset: "تأكيد المسح النهائي"
   },
   en: {
-    kpiEmp: "Total Accountants", kpiQuiz: "Quiz Avg (50%)", kpiBeh: "Performance Avg (50%)", kpiImprove: "Weekly Improvement",
-    chartHeading: "Weekly Trends & Improvement Analysis", recentExamsHeading: "Accounting Exam Results & Mistake Reviews",
-    colEmp: "Accountant", colWeek: "Week", colLevel: "Level", colScore: "Score", colTime: "Duration", colAction: "Mistakes",
-    lblFullName: "Full Name", colStatus: "Status", colManage: "Actions", btnBulkReset: "Reset All Accountants Data",
+    kpiEmp: "Current Accountants", kpiQuiz: "Quiz Avg (50%)", kpiBeh: "Performance Avg (50%)", kpiImprove: "Weekly Improvement",
+    chartHeading: "Weekly Trends & Improvement Analysis", recentExamsHeading: "Current Accountants Exam Results",
+    interviewExamsHeading: "Job Applicants (Interview) Exam Results",
+    colEmp: "Accountant", colCandidate: "Applicant", colWeek: "Week", colLevel: "Level", colScore: "Score", colTime: "Duration",
+    colDate: "Date", colAction: "Mistakes & Print", colPrint: "Print / PDF",
+    lblFullName: "Full Name", colStatus: "Status", colManage: "Actions", btnBulkReset: "Reset All Data",
     lblCritAr: "Criterion (Arabic)", lblCritEn: "Criterion (English)",
     activeCritList: "Active Criteria List", colWeightNow: "Current Weight", importTitle: "Import Questions from Excel / CSV",
     addManualQ: "Add Bilingual Question Manually", colCat: "Category", btnSaveQ: "Save Question", customQTitle: "Custom & Imported Questions",
-    colQText: "Question", reportSub: "50% Quizzes Avg + 50% Performance Avg", lblShowLb: "Show Ranking to Employees",
+    colQText: "Question", reportSub: "50% Quizzes Avg + 50% Performance Avg (Regular Staff)", lblShowLb: "Show Ranking to Employees",
     btnPublishLb: "Publish Monthly Result", btnExportCsv: "Export CSV", colQuiz50: "Quizzes (50%)", colBeh50: "Performance (50%)", colFinal100: "Final Score",
     colLogTime: "Timestamp", colLogRole: "Role", colLogAction: "Action", colLogDetails: "Details", btnClose: "Close", btnSaveChanges: "Save Changes",
-    resetTitle: "Reset / Clear Evaluation Data", lblResetMonth: "Month", lblResetScope: "Week Scope", optAllWeeks: "All Weeks (Complete Clear)",
+    resetTitle: "Reset / Clear Evaluation Data", lblResetMonth: "Month / Type", lblResetScope: "Week Scope", optAllWeeks: "All Weeks (Complete Clear)",
     lblResetType: "Data Type to Clear", optBoth: "Both Accounting Quiz + Performance", optExamOnly: "Accounting Quiz Only", optEvalOnly: "Performance Evaluation Only",
     resetWarn: "Warning: Selected data will be permanently deleted and cannot be undone.", btnConfirmReset: "Confirm Permanent Delete"
   }
@@ -68,6 +72,11 @@ let customPackQuestions = [];
 let allLogs = [];
 let matrixRatings = {};
 let teamChart = null;
+let currentModalExam = null;
+
+function getRegularEmployees() {
+  return employees.filter(u => u.accountType !== "candidate");
+}
 
 function getCurrentMonthKey() {
   const d = new Date();
@@ -75,6 +84,7 @@ function getCurrentMonthKey() {
 }
 
 function formatMonthLabel(monthKey) {
+  if (monthKey === "INTERVIEW") return getLang() === "ar" ? "اختبار الإنترفيو" : "Interview Exam";
   const [y, m] = monthKey.split("-").map(Number);
   const dt = new Date(y, m - 1, 1);
   return new Intl.DateTimeFormat(getLang() === "ar" ? "ar-EG" : "en-US", {
@@ -86,12 +96,11 @@ function formatMonthLabel(monthKey) {
 function getAvailableMonths() {
   const set = new Set();
   const now = new Date();
-  // إضافة الأشهر من قبل شهرين إلى 12 شهراً قادماً
   for (let offset = -2; offset <= 12; offset++) {
     const d = new Date(now.getFullYear(), now.getMonth() + offset, 1);
     set.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
   }
-  allExams.forEach(e => e.monthKey && set.add(e.monthKey));
+  allExams.forEach(e => e.monthKey && e.monthKey !== "INTERVIEW" && set.add(e.monthKey));
   allEvals.forEach(e => e.monthKey && set.add(e.monthKey));
   return Array.from(set).sort();
 }
@@ -113,9 +122,179 @@ function populateMonthSelects() {
 
   const rstMonthSel = document.getElementById("resetMonthSelect");
   const prevRstM = rstMonthSel.value || curr;
-  rstMonthSel.innerHTML = `<option value="ALL_MONTHS">${isAr ? "جميع الشهور" : "All Months"}</option>` +
+  rstMonthSel.innerHTML =
+    `<option value="ALL_MONTHS">${isAr ? "جميع الشهور والإنترفيو" : "All Months & Interviews"}</option>` +
+    `<option value="INTERVIEW">${isAr ? "اختبار الإنترفيو فقط" : "Interview Exam Only"}</option>` +
     months.map(m => `<option value="${m}">${formatMonthLabel(m)}</option>`).join("");
-  rstMonthSel.value = prevRstM === "ALL_MONTHS" || months.includes(prevRstM) ? prevRstM : curr;
+  rstMonthSel.value = (prevRstM === "ALL_MONTHS" || prevRstM === "INTERVIEW" || months.includes(prevRstM)) ? prevRstM : curr;
+}
+
+// ========= نافذة الطباعة / حفظ PDF =========
+function openPrintWindow(title, bodyHtml) {
+  const lang = getLang();
+  const dir = lang === "ar" ? "rtl" : "ltr";
+  const win = window.open("", "_blank", "width=960,height=720");
+  if (!win) return alert(lang === "ar" ? "يرجى السماح بالنوافذ المنبثقة للطباعة" : "Please allow popups to print");
+  win.document.write(`<!DOCTYPE html>
+  <html lang="${lang}" dir="${dir}">
+  <head>
+    <meta charset="UTF-8" />
+    <title>${title}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: 'Cairo', 'Inter', sans-serif; color: #182449; margin: 26px; direction: ${dir}; line-height:1.55; }
+      .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #2457cf; padding-bottom:12px; margin-bottom:18px; }
+      .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.25rem; color:#183569; }
+      .meta { background:#f4f7fc; border:1px solid #dce6f7; border-radius:10px; padding:14px; margin-bottom:18px; display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; font-size:0.9rem; }
+      .kpi-row { display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap; }
+      .kpi-box { flex:1; min-width:140px; border:1px solid #cbd5e1; border-radius:10px; padding:10px 14px; text-align:center; background:#f8fafc; }
+      .kpi-box strong { display:block; font-size:1.35rem; color:#2457cf; }
+      h3 { color:#183569; margin:18px 0 8px; border-bottom:1px solid #e2e8f0; padding-bottom:4px; font-size:1.05rem; }
+      table { width:100%; border-collapse:collapse; margin:10px 0 18px; font-size:0.86rem; }
+      th, td { border:1px solid #cbd5e1; padding:8px 10px; text-align:start; }
+      th { background:#1e467a; color:#fff; }
+      .qbox { border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:9px; page-break-inside:avoid; font-size:0.88rem; }
+      .bad { color:#dc2626; }
+      .ok { color:#059669; font-weight:700; }
+      .sign { margin-top:34px; display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem; }
+      .foot { margin-top:24px; font-size:0.78rem; color:#64748b; text-align:center; border-top:1px solid #e2e8f0; padding-top:8px; }
+      @media print { body { margin: 12px; } }
+    </style>
+  </head>
+  <body>
+    <div class="hdr">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 40 40" fill="none"><path d="M12 10L28 6L22 18L8 22L12 10Z" fill="#2457cf"/><path d="M18 20L32 16L26 30L10 34L18 20Z" fill="#5ce1ca"/></svg>
+        <span>${t("brandName")}</span>
+      </div>
+      <div style="font-size:0.84rem; color:#64748b;">${new Date().toLocaleString()}</div>
+    </div>
+    <h2 style="margin-bottom:14px; color:#183569; font-size:1.3rem;">${title}</h2>
+    ${bodyHtml}
+    <div class="foot">${t("brandName")} • Sarah Tech Academy</div>
+    <script>setTimeout(() => { window.print(); }, 450);<\/script>
+  </body>
+  </html>`);
+  win.document.close();
+}
+
+function buildMistakesHtml(ex) {
+  const lang = getLang();
+  const wrongs = [];
+  (ex.questions || []).forEach((q, idx) => {
+    const ans = (ex.answers || []).find(a => a.qIndex === idx);
+    if (!ans || !ans.isCorrect) wrongs.push({ q, idx, ans });
+  });
+  if (wrongs.length === 0) return `<p class="ok">${t("noMistakes")}</p>`;
+  return wrongs.map(({ q, idx, ans }) => {
+    const loc = q[lang] || q.ar;
+    const picked = ans ? loc.options[ans.selectedIndex] : t("unanswered");
+    const right = loc.options[q.correctIndex];
+    return `
+      <div class="qbox">
+        <div><strong>#${idx + 1}:</strong> ${loc.q}</div>
+        <div class="bad">✖ ${lang === "ar" ? "إجابة الممتحن" : "Picked"}: ${picked}</div>
+        <div class="ok">✔ ${t("correctAns")}: ${right}</div>
+        ${loc.exp ? `<div style="color:#475569; font-size:0.82rem; margin-top:4px;">💡 ${loc.exp}</div>` : ""}
+      </div>`;
+  }).join("");
+}
+
+function printSingleExam(ex) {
+  const isAr = getLang() === "ar";
+  const isCand = ex.monthKey === "INTERVIEW" || ex.accountType === "candidate";
+  const mins = Math.floor((ex.timeSpentSec || 0) / 60);
+  const secs = (ex.timeSpentSec || 0) % 60;
+  const dt = ex.completedAtMs ? new Date(ex.completedAtMs).toLocaleDateString() : "--";
+
+  const html = `
+    <div class="meta">
+      <div><strong>${isAr ? "الاسم" : "Name"}:</strong> ${ex.name || ex.username}</div>
+      <div><strong>${t("accountType")}:</strong> ${isCand ? t("empTypeCandidate") : t("empTypeRegular")}</div>
+      <div><strong>${isAr ? "المستوى" : "Level"}:</strong> ${t(ex.level || "beginner")}</div>
+      <div><strong>${isAr ? "الفترة" : "Period"}:</strong> ${isCand ? (isAr ? "مقابلة توظيف" : "Interview") : `${formatMonthLabel(ex.monthKey)} - ${t("week" + ex.week)}`}</div>
+      <div><strong>${isAr ? "الدرجة النهائية" : "Score"}:</strong> <span style="color:#2457cf; font-weight:800;">${ex.score} / 100</span></div>
+      <div><strong>${isAr ? "المدة / التاريخ" : "Duration / Date"}:</strong> ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")} • ${dt}</div>
+    </div>
+    <h3>${t("mistakesReview")}</h3>
+    ${buildMistakesHtml(ex)}
+    <div class="sign">
+      <div>${isAr ? "توقيع مدير الحسابات: ........................" : "Accounting Manager: ........................"}</div>
+      <div>${isAr ? "التاريخ: ........................" : "Date: ........................"}</div>
+    </div>
+  `;
+  openPrintWindow(isCand ? (isAr ? "تقرير اختبار مقابلة التوظيف" : "Interview Exam Report") : (isAr ? "تقرير نتيجة الاختبار والأخطاء" : "Exam Result & Mistakes Report"), html);
+}
+
+function printAccountantFullReport(emp, monthKey) {
+  const isAr = getLang() === "ar";
+  if (emp.accountType === "candidate") {
+    const candExam = allExams.find(e => e.uid === emp.uid && (e.monthKey === "INTERVIEW" || e.accountType === "candidate") && e.status === "completed");
+    if (!candExam) return alert(isAr ? "لم يقم المتقدم بأداء الاختبار بعد." : "Candidate has not completed the interview exam yet.");
+    return printSingleExam(candExam);
+  }
+
+  const mExams = allExams.filter(e => e.uid === emp.uid && e.monthKey === monthKey && e.status === "completed");
+  const mEvals = allEvals.filter(e => e.uid === emp.uid && e.monthKey === monthKey);
+  const avgQ = mExams.length ? mExams.reduce((s, x) => s + Number(x.score), 0) / mExams.length : 0;
+  const avgB = mEvals.length ? mEvals.reduce((s, x) => s + Number(x.totalScore), 0) / mEvals.length : 0;
+  const finalScore = (avgQ * 0.5) + (avgB * 0.5);
+
+  let weeklyRows = "";
+  let criteriaDetailHtml = "";
+  let examsMistakesHtml = "";
+
+  for (let w = 1; w <= 4; w++) {
+    const ex = mExams.find(e => e.week === w);
+    const ev = mEvals.find(e => e.week === w);
+    const comb = (ex && ev) ? `${((Number(ex.score) * 0.5) + (Number(ev.totalScore) * 0.5)).toFixed(1)}%` : "--";
+    weeklyRows += `<tr>
+      <td><strong>${t("week" + w)}</strong></td>
+      <td>${ex ? ex.score + " / 100" : "--"}</td>
+      <td>${ev ? Number(ev.totalScore).toFixed(1) + " / 100" : "--"}</td>
+      <td><strong>${comb}</strong></td>
+      <td>${ev?.feedback || "-"}</td>
+    </tr>`;
+
+    if (ev && ev.ratings) {
+      const critRows = criteriaList.map(c => {
+        const val = ev.ratings[c.id];
+        const valTxt = val === "NA" ? t("naOption") : `${val || "-"} / 5`;
+        return `<tr><td>${isAr ? c.ar : c.en}</td><td>${valTxt}</td></tr>`;
+      }).join("");
+      criteriaDetailHtml += `<h4 style="margin:10px 0 4px;">${t("week" + w)} (${Number(ev.totalScore).toFixed(1)}/100)</h4><table><tbody>${critRows}</tbody></table>`;
+    }
+
+    if (ex) {
+      examsMistakesHtml += `<h4 style="margin:12px 0 6px;">${t("week" + w)} — ${ex.score}/100</h4>${buildMistakesHtml(ex)}`;
+    }
+  }
+
+  const html = `
+    <div class="meta">
+      <div><strong>${isAr ? "اسم المحاسب" : "Accountant"}:</strong> ${emp.name}</div>
+      <div><strong>${t("username")}:</strong> ${emp.username}</div>
+      <div><strong>${isAr ? "المستوى" : "Level"}:</strong> ${t(emp.level || "beginner")}</div>
+      <div><strong>${isAr ? "الشهر" : "Month"}:</strong> ${formatMonthLabel(monthKey)}</div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-box"><span>${isAr ? "متوسط الاختبارات (50%)" : "Quizzes (50%)"}</span><strong>${avgQ.toFixed(1)}% (${(avgQ * 0.5).toFixed(1)}/50)</strong></div>
+      <div class="kpi-box"><span>${isAr ? "متوسط الأداء (50%)" : "Performance (50%)"}</span><strong>${avgB.toFixed(1)}% (${(avgB * 0.5).toFixed(1)}/50)</strong></div>
+      <div class="kpi-box"><span>${isAr ? "التقييم النهائي للشهر" : "Final Monthly Score"}</span><strong>${finalScore.toFixed(2)}%</strong></div>
+    </div>
+    <h3>${isAr ? "ملخص الأسابيع الأربعة والملاحظات" : "4-Week Summary & Feedback"}</h3>
+    <table>
+      <thead><tr><th>${isAr ? "الأسبوع" : "Week"}</th><th>${isAr ? "الاختبار" : "Quiz"}</th><th>${isAr ? "الأداء" : "Performance"}</th><th>${isAr ? "الإجمالي" : "Combined"}</th><th>${isAr ? "ملاحظات المدير" : "Feedback"}</th></tr></thead>
+      <tbody>${weeklyRows}</tbody>
+    </table>
+    ${criteriaDetailHtml ? `<h3>${isAr ? "تفاصيل معايير الأداء الأسبوعية" : "Performance Criteria Details"}</h3>${criteriaDetailHtml}` : ""}
+    ${examsMistakesHtml ? `<h3>${isAr ? "مراجعة أخطاء الاختبارات المحاسبية" : "Accounting Exams Mistakes"}</h3>${examsMistakesHtml}` : ""}
+    <div class="sign">
+      <div>${isAr ? "توقيع المحاسب: ........................" : "Accountant Signature: ........................"}</div>
+      <div>${isAr ? "اعتماد مدير الحسابات: ........................" : "Accounting Manager: ........................"}</div>
+    </div>
+  `;
+  openPrintWindow(isAr ? `التقرير الشامل للمحاسب: ${emp.name}` : `Full Accountant Report: ${emp.name}`, html);
 }
 
 function applyAdminTranslations() {
@@ -224,10 +403,12 @@ function renderAllViews() {
 
 function populateEmployeeSelects() {
   const isAr = getLang() === "ar";
+  const regs = getRegularEmployees();
+
   const filterSel = document.getElementById("dashEmpFilter");
   const prevFilter = filterSel.value;
-  filterSel.innerHTML = `<option value="ALL">${isAr ? "كل المحاسبين (متوسط الفريق)" : "All Accountants (Team Avg)"}</option>`;
-  employees.forEach(e => {
+  filterSel.innerHTML = `<option value="ALL">${isAr ? "كل المحاسبين الحاليين (متوسط الفريق)" : "All Regular Accountants (Team Avg)"}</option>`;
+  regs.forEach(e => {
     filterSel.innerHTML += `<option value="${e.uid}">${e.name} (${t(e.level || "beginner")})</option>`;
   });
   if (prevFilter) filterSel.value = prevFilter;
@@ -235,10 +416,10 @@ function populateEmployeeSelects() {
   const evalSel = document.getElementById("evalEmpSelect");
   const prevEval = evalSel.value;
   evalSel.innerHTML = "";
-  employees.forEach(e => {
+  regs.forEach(e => {
     evalSel.innerHTML += `<option value="${e.uid}">${e.name}</option>`;
   });
-  if (prevEval && employees.some(e => e.uid === prevEval)) evalSel.value = prevEval;
+  if (prevEval && regs.some(e => e.uid === prevEval)) evalSel.value = prevEval;
 }
 
 document.getElementById("dashEmpFilter").addEventListener("change", renderDashboard);
@@ -248,11 +429,20 @@ function renderDashboard() {
   const isAr = lang === "ar";
   const monthKey = getCurrentMonthKey();
   const filterUid = document.getElementById("dashEmpFilter").value || "ALL";
+  const regs = getRegularEmployees();
+  const regIds = new Set(regs.map(r => r.uid));
 
-  const mExams = allExams.filter(e => e.monthKey === monthKey && e.status === "completed" && (filterUid === "ALL" || e.uid === filterUid));
-  const mEvals = allEvals.filter(e => e.monthKey === monthKey && (filterUid === "ALL" || e.uid === filterUid));
+  const mExams = allExams.filter(e =>
+    e.monthKey === monthKey && e.status === "completed" &&
+    e.accountType !== "candidate" && regIds.has(e.uid) &&
+    (filterUid === "ALL" || e.uid === filterUid)
+  );
+  const mEvals = allEvals.filter(e =>
+    e.monthKey === monthKey && regIds.has(e.uid) &&
+    (filterUid === "ALL" || e.uid === filterUid)
+  );
 
-  document.getElementById("kpiEmpCount").textContent = employees.length;
+  document.getElementById("kpiEmpCount").textContent = regs.length;
 
   const avgQ = mExams.length ? mExams.reduce((s, e) => s + Number(e.score), 0) / mExams.length : null;
   const avgB = mEvals.length ? mEvals.reduce((s, e) => s + Number(e.totalScore), 0) / mEvals.length : null;
@@ -300,6 +490,7 @@ function renderDashboard() {
     }
   });
 
+  // جدول اختبارات الموظفين الحاليين
   const body = document.getElementById("examResultsBody");
   body.innerHTML = "";
   const sortedExams = [...mExams].sort((a, b) => (b.completedAtMs || 0) - (a.completedAtMs || 0));
@@ -313,44 +504,59 @@ function renderDashboard() {
       <td><span class="badge">${t(ex.level || "beginner")}</span></td>
       <td><strong>${ex.score} / 100</strong></td>
       <td>${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}</td>
-      <td><button class="btn btn-sm">${isAr ? "عرض الأخطاء" : "View Mistakes"}</button></td>
+      <td class="flex gap-2" style="flex-wrap:wrap;">
+        <button class="btn btn-sm view-err">${isAr ? "عرض الأخطاء" : "Mistakes"}</button>
+        <button class="btn btn-sm btn-primary print-ex">PDF</button>
+      </td>
     `;
-    tr.querySelector("button").addEventListener("click", () => openMistakesModal(ex));
+    tr.querySelector(".view-err").addEventListener("click", () => openMistakesModal(ex));
+    tr.querySelector(".print-ex").addEventListener("click", () => printSingleExam(ex));
     body.appendChild(tr);
+  });
+
+  // جدول اختبارات المتقدمين للوظائف (الإنترفيو) منفصل تماماً
+  const intBody = document.getElementById("interviewResultsBody");
+  intBody.innerHTML = "";
+  const candIds = new Set(employees.filter(u => u.accountType === "candidate").map(u => u.uid));
+  const intExams = allExams
+    .filter(e => e.status === "completed" && (e.monthKey === "INTERVIEW" || e.accountType === "candidate" || candIds.has(e.uid)))
+    .sort((a, b) => (b.completedAtMs || 0) - (a.completedAtMs || 0));
+
+  intExams.forEach(ex => {
+    const mins = Math.floor((ex.timeSpentSec || 0) / 60);
+    const secs = (ex.timeSpentSec || 0) % 60;
+    const dt = ex.completedAtMs ? new Date(ex.completedAtMs).toLocaleDateString() : "--";
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${ex.name || ex.username}</strong></td>
+      <td><span class="badge">${t(ex.level || "beginner")}</span></td>
+      <td><strong>${ex.score} / 100</strong></td>
+      <td>${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}</td>
+      <td style="font-size:0.82rem;">${dt}</td>
+      <td class="flex gap-2" style="flex-wrap:wrap;">
+        <button class="btn btn-sm view-err">${isAr ? "عرض الأخطاء" : "Mistakes"}</button>
+        <button class="btn btn-sm btn-primary print-ex">PDF</button>
+      </td>
+    `;
+    tr.querySelector(".view-err").addEventListener("click", () => openMistakesModal(ex));
+    tr.querySelector(".print-ex").addEventListener("click", () => printSingleExam(ex));
+    intBody.appendChild(tr);
   });
 }
 
 function openMistakesModal(ex) {
-  const lang = getLang();
-  const isAr = lang === "ar";
-  document.getElementById("mistakesModalTitle").textContent = `${ex.name || ex.username} — ${t("week" + ex.week)} (${ex.score}/100)`;
-  const box = document.getElementById("mistakesModalBody");
-  box.innerHTML = "";
-
-  const wrongs = [];
-  (ex.questions || []).forEach((q, idx) => {
-    const ans = (ex.answers || []).find(a => a.qIndex === idx);
-    if (!ans || !ans.isCorrect) wrongs.push({ q, idx, ans });
-  });
-
-  if (wrongs.length === 0) {
-    box.innerHTML = `<div class="alert-msg alert-success">${t("noMistakes")}</div>`;
-  } else {
-    wrongs.forEach(({ q, idx, ans }) => {
-      const loc = q[lang] || q.ar;
-      const picked = ans ? loc.options[ans.selectedIndex] : t("unanswered");
-      const right = loc.options[q.correctIndex];
-      box.innerHTML += `
-        <div class="card" style="background:var(--bg-elevated); box-shadow:none; margin-bottom:10px; padding:14px;">
-          <div style="font-weight:800; margin-bottom:6px;">#${idx + 1}: ${loc.q}</div>
-          <div style="color:var(--danger); font-size:0.86rem;">✖ ${isAr ? "إجابة الموظف" : "Picked"}: ${picked}</div>
-          <div style="color:var(--success); font-size:0.86rem; font-weight:700;">✔ ${t("correctAns")}: ${right}</div>
-        </div>
-      `;
-    });
-  }
+  currentModalExam = ex;
+  const isCand = ex.monthKey === "INTERVIEW" || ex.accountType === "candidate";
+  const periodLabel = isCand ? t("empTypeCandidate") : t("week" + ex.week);
+  document.getElementById("mistakesModalTitle").textContent = `${ex.name || ex.username} — ${periodLabel} (${ex.score}/100)`;
+  document.getElementById("mistakesModalBody").innerHTML = buildMistakesHtml(ex);
   document.getElementById("mistakesModal").classList.remove("hidden");
 }
+
+document.getElementById("printModalExamBtn").addEventListener("click", () => {
+  if (currentModalExam) printSingleExam(currentModalExam);
+});
+
 document.getElementById("closeMistakesModal").addEventListener("click", () => {
   document.getElementById("mistakesModal").classList.add("hidden");
 });
@@ -464,7 +670,7 @@ document.getElementById("saveEvalBtn").addEventListener("click", async () => {
   renderMonthlyReport();
 });
 
-// ================= TAB 3: EMPLOYEES & RESET DATA =================
+// ================= TAB 3: EMPLOYEES, CANDIDATES & RESET =================
 document.getElementById("addEmpForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msg = document.getElementById("empMsg");
@@ -472,22 +678,23 @@ document.getElementById("addEmpForm").addEventListener("submit", async (e) => {
   const username = document.getElementById("newEmpUsername").value.trim().toLowerCase();
   const password = document.getElementById("newEmpPassword").value;
   const level = document.getElementById("newEmpLevel").value;
+  const accountType = document.getElementById("newEmpAccountType").value;
   const isAr = getLang() === "ar";
 
   try {
     const { uid } = await createEmployeeAuthAccount(username, password);
-    const userDoc = { name, username, role: "employee", level, active: true, createdAtMs: Date.now() };
+    const userDoc = { name, username, role: "employee", accountType, level, active: true, createdAtMs: Date.now() };
     await setDoc(doc(db, "users", uid), userDoc);
     employees.push({ uid, ...userDoc });
 
     await writeAuditLog({
       uid: auth.currentUser.uid, username: adminProfile.username, role: "admin",
-      action: "USER_CREATE", details: `Created accountant ${username} (${level})`
+      action: "USER_CREATE", details: `Created ${accountType} ${username} (${level})`
     });
 
     e.target.reset();
     msg.className = "alert-msg alert-success";
-    msg.textContent = isAr ? "تم إنشاء حساب المحاسب بنجاح ✔" : "Accountant account created ✔";
+    msg.textContent = isAr ? "تم إنشاء الحساب بنجاح ✔" : "Account created ✔";
     msg.classList.remove("hidden");
     renderAllViews();
   } catch (err) {
@@ -497,20 +704,20 @@ document.getElementById("addEmpForm").addEventListener("submit", async (e) => {
   }
 });
 
-function openResetModal(targetUid, displayName) {
+function openResetModal(targetUid, displayName, isCandidate = false) {
   const isAr = getLang() === "ar";
   document.getElementById("resetTargetUid").value = targetUid;
   document.getElementById("resetModalTitle").textContent = targetUid === "ALL"
     ? (isAr ? "تصفير بيانات جميع المحاسبين" : "Reset Data for All Accountants")
     : (isAr ? `تصفير بيانات: ${displayName}` : `Reset Data: ${displayName}`);
-  document.getElementById("resetMonthSelect").value = getCurrentMonthKey();
+  document.getElementById("resetMonthSelect").value = isCandidate ? "INTERVIEW" : getCurrentMonthKey();
   document.getElementById("resetScopeSelect").value = "ALL";
-  document.getElementById("resetTypeSelect").value = "both";
+  document.getElementById("resetTypeSelect").value = isCandidate ? "exam" : "both";
   document.getElementById("resetDataModal").classList.remove("hidden");
 }
 
 document.getElementById("bulkResetBtn").addEventListener("click", () => {
-  openResetModal("ALL", "");
+  openResetModal("ALL", "", false);
 });
 
 document.getElementById("closeResetModal").addEventListener("click", () => {
@@ -583,40 +790,54 @@ function renderEmployeesTable() {
   const body = document.getElementById("employeesTableBody");
   body.innerHTML = "";
   employees.forEach(emp => {
-    const tr = document.createElement("tr");
+    const isCand = emp.accountType === "candidate";
+    const typeBadge = isCand
+      ? `<span class="badge badge-candidate">${isAr ? "إنترفيو" : "Interview"}</span>`
+      : `<span class="badge">${isAr ? "موظف حالي" : "Employee"}</span>`;
     const statusBadge = emp.active !== false
       ? `<span class="badge badge-ok">${isAr ? "نشط" : "Active"}</span>`
       : `<span class="badge badge-bad">${isAr ? "موقوف" : "Disabled"}</span>`;
 
+    const tr = document.createElement("tr");
     tr.innerHTML = `
       <td><strong>${emp.name}</strong></td>
       <td>${emp.username}</td>
+      <td>${typeBadge}</td>
       <td><span class="badge">${t(emp.level || "beginner")}</span></td>
       <td>${statusBadge}</td>
       <td class="flex gap-2" style="flex-wrap:wrap;">
         <button class="btn btn-sm edit-btn">${isAr ? "تعديل" : "Edit"}</button>
-        <button class="btn btn-sm btn-success unlock-btn">${isAr ? "فتح التقييم القادم" : "Unlock Next Week"}</button>
-        <button class="btn btn-sm btn-danger reset-btn">${isAr ? "تصفير البيانات" : "Reset Data"}</button>
+        ${!isCand ? `<button class="btn btn-sm btn-success unlock-btn">${isAr ? "فتح التقييم القادم" : "Unlock Next"}</button>` : ""}
+        <button class="btn btn-sm btn-primary print-btn">PDF</button>
+        <button class="btn btn-sm btn-danger reset-btn">${isAr ? "تصفير" : "Reset"}</button>
       </td>
     `;
     tr.querySelector(".edit-btn").onclick = () => {
       document.getElementById("editEmpUid").value = emp.uid;
       document.getElementById("editEmpName").value = emp.name;
+      document.getElementById("editEmpAccountType").value = emp.accountType || "employee";
       document.getElementById("editEmpLevel").value = emp.level || "beginner";
       document.getElementById("editEmpActive").value = emp.active !== false ? "true" : "false";
       document.getElementById("editEmpModal").classList.remove("hidden");
     };
-    tr.querySelector(".unlock-btn").onclick = async () => {
-      const ts = Date.now();
-      await updateDoc(doc(db, "users", emp.uid), { cooldownBypassUntil: ts });
-      emp.cooldownBypassUntil = ts;
-      await writeAuditLog({
-        uid: auth.currentUser.uid, username: adminProfile.username, role: "admin",
-        action: "USER_EDIT", details: `Bypassed 7-day cooldown for ${emp.username}`
-      });
-      alert(isAr ? `تم فتح التقييم القادم للمحاسب (${emp.name}) فوراً!` : `Next assessment unlocked for ${emp.name}!`);
+    const unlockBtn = tr.querySelector(".unlock-btn");
+    if (unlockBtn) {
+      unlockBtn.onclick = async () => {
+        const ts = Date.now();
+        await updateDoc(doc(db, "users", emp.uid), { cooldownBypassUntil: ts });
+        emp.cooldownBypassUntil = ts;
+        await writeAuditLog({
+          uid: auth.currentUser.uid, username: adminProfile.username, role: "admin",
+          action: "USER_EDIT", details: `Bypassed 7-day cooldown for ${emp.username}`
+        });
+        alert(isAr ? `تم فتح التقييم القادم للمحاسب (${emp.name}) فوراً!` : `Next assessment unlocked for ${emp.name}!`);
+      };
+    }
+    tr.querySelector(".print-btn").onclick = () => {
+      const mKey = document.getElementById("reportMonthSelect").value || getCurrentMonthKey();
+      printAccountantFullReport(emp, mKey);
     };
-    tr.querySelector(".reset-btn").onclick = () => openResetModal(emp.uid, emp.name);
+    tr.querySelector(".reset-btn").onclick = () => openResetModal(emp.uid, emp.name, isCand);
     body.appendChild(tr);
   });
 }
@@ -628,16 +849,17 @@ document.getElementById("closeEditEmpModal").addEventListener("click", () => {
 document.getElementById("saveEditEmpBtn").addEventListener("click", async () => {
   const uid = document.getElementById("editEmpUid").value;
   const name = document.getElementById("editEmpName").value.trim();
+  const accountType = document.getElementById("editEmpAccountType").value;
   const level = document.getElementById("editEmpLevel").value;
   const active = document.getElementById("editEmpActive").value === "true";
 
-  await updateDoc(doc(db, "users", uid), { name, level, active });
+  await updateDoc(doc(db, "users", uid), { name, accountType, level, active });
   const emp = employees.find(e => e.uid === uid);
-  if (emp) { emp.name = name; emp.level = level; emp.active = active; }
+  if (emp) { emp.name = name; emp.accountType = accountType; emp.level = level; emp.active = active; }
 
   await writeAuditLog({
     uid: auth.currentUser.uid, username: adminProfile.username, role: "admin",
-    action: "USER_EDIT", details: `Updated ${emp?.username}: level=${level}, active=${active}`
+    action: "USER_EDIT", details: `Updated ${emp?.username}: type=${accountType}, level=${level}, active=${active}`
   });
 
   document.getElementById("editEmpModal").classList.add("hidden");
@@ -697,8 +919,8 @@ function renderQuestionsTab() {
   const totalBuiltIn = CONCEPT_QUESTIONS.length;
   const totalCustom = customPackQuestions.length;
   document.getElementById("qStatsSummary").textContent = isAr
-    ? `الأسئلة المدمجة: ${totalBuiltIn} | الأسئلة المستوردة/المضافة: ${totalCustom} (+ محرك توليد آلاف التمارين الرقمية)`
-    : `Built-in: ${totalBuiltIn} | Custom/Imported: ${totalCustom} (+ Dynamic Numerical Generator)`;
+    ? `الأسئلة النظرية المدمجة: ${totalBuiltIn} | المستوردة: ${totalCustom} (+ محرك سؤالين رقميين متغيرين)`
+    : `Built-in Concepts: ${totalBuiltIn} | Custom/Imported: ${totalCustom} (+ 2 Dynamic Numerical Qs)`;
 
   const body = document.getElementById("customQuestionsBody");
   body.innerHTML = "";
@@ -820,19 +1042,19 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
   }
 });
 
-// ================= TAB 6: MONTHLY REPORT (WITH MONTH SELECT) =================
+// ================= TAB 6: MONTHLY REPORT (REGULAR EMPLOYEES ONLY) =================
 document.getElementById("reportMonthSelect").addEventListener("change", renderMonthlyReport);
 
 function computeMonthlyRows() {
   const monthKey = document.getElementById("reportMonthSelect").value || getCurrentMonthKey();
-  return employees.map(emp => {
+  return getRegularEmployees().map(emp => {
     const ex = allExams.filter(e => e.uid === emp.uid && e.monthKey === monthKey && e.status === "completed");
     const ev = allEvals.filter(e => e.uid === emp.uid && e.monthKey === monthKey);
     const quizAvg = ex.length ? ex.reduce((s, x) => s + Number(x.score), 0) / ex.length : 0;
     const behAvg = ev.length ? ev.reduce((s, x) => s + Number(x.totalScore), 0) / ev.length : 0;
     const finalScore = (quizAvg * 0.5) + (behAvg * 0.5);
     return {
-      uid: emp.uid, name: emp.name, level: emp.level || "beginner",
+      uid: emp.uid, empObj: emp, name: emp.name, level: emp.level || "beginner",
       quizAvg, behAvg, finalScore
     };
   }).sort((a, b) => b.finalScore - a.finalScore);
@@ -840,23 +1062,29 @@ function computeMonthlyRows() {
 
 function renderMonthlyReport() {
   const rows = computeMonthlyRows();
+  const monthKey = document.getElementById("reportMonthSelect").value || getCurrentMonthKey();
   const body = document.getElementById("reportTableBody");
-  body.innerHTML = rows.map((r, i) => `
-    <tr>
+  body.innerHTML = "";
+  rows.forEach((r, i) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
       <td><strong>#${i + 1}</strong></td>
       <td><strong>${r.name}</strong></td>
       <td><span class="badge">${t(r.level)}</span></td>
       <td>${r.quizAvg.toFixed(1)}% <span class="text-muted">(${(r.quizAvg * 0.5).toFixed(1)}/50)</span></td>
       <td>${r.behAvg.toFixed(1)}% <span class="text-muted">(${(r.behAvg * 0.5).toFixed(1)}/50)</span></td>
       <td><strong style="color:var(--brand-blue);">${r.finalScore.toFixed(2)}%</strong></td>
-    </tr>
-  `).join("");
+      <td><button class="btn btn-sm btn-primary">PDF</button></td>
+    `;
+    tr.querySelector("button").onclick = () => printAccountantFullReport(r.empObj, monthKey);
+    body.appendChild(tr);
+  });
 }
 
 document.getElementById("publishReportBtn").addEventListener("click", async () => {
   const showLeaderboard = document.getElementById("showLeaderboardToggle").checked;
   const monthKey = document.getElementById("reportMonthSelect").value || getCurrentMonthKey();
-  const rows = computeMonthlyRows();
+  const rows = computeMonthlyRows().map(({ uid, name, level, quizAvg, behAvg, finalScore }) => ({ uid, name, level, quizAvg, behAvg, finalScore }));
   await setDoc(doc(db, "settings", "general"), { showLeaderboard });
   await setDoc(doc(db, "settings", "leaderboard"), { monthKey, rows });
 
@@ -868,7 +1096,9 @@ document.getElementById("publishReportBtn").addEventListener("click", async () =
 
 document.getElementById("exportReportCsvBtn").addEventListener("click", () => {
   const monthKey = document.getElementById("reportMonthSelect").value || getCurrentMonthKey();
-  const rows = computeMonthlyRows();
+  const rows = computeMonthlyRows().map(({ name, level, quizAvg, behAvg, finalScore }) => ({
+    Name: name, Level: level, QuizAvg: quizAvg.toFixed(2), PerformanceAvg: behAvg.toFixed(2), FinalScore: finalScore.toFixed(2)
+  }));
   const ws = XLSX.utils.json_to_sheet(rows);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Monthly_Report");

@@ -1,4 +1,4 @@
-export const DICT = {
+ export const DICT = {
   ar: {
     brandName: "أكاديمية سارة تك",
     brandSub: "منصة تقييم وتطوير الأداء المحاسبي",
@@ -36,6 +36,16 @@ export const DICT = {
     week3: "الأسبوع الثالث",
     week4: "الأسبوع الرابع",
 
+    accountType: "نوع الحساب",
+    empTypeRegular: "موظف حالي",
+    empTypeCandidate: "متقدم لوظيفة (إنترفيو)",
+    interviewTitle: "اختبار التقييم المهني (مقابلة التوظيف)",
+    interviewSub: "يتكون الاختبار من 20 سؤالاً خلال 45 دقيقة لمحاولة واحدة فقط.",
+    startInterview: "بدء اختبار المقابلة (45 دقيقة • 20 سؤال)",
+    interviewDoneTitle: "تم استلام اختبارك بنجاح ✔",
+    interviewDoneSub: "شكراً لتقديمك في أكاديمية سارة تك. سيتم مراجعة نتيجتك والتواصل معك من قِبل الإدارة قريباً.",
+    answerRecorded: "✔ تم تسجيل إجابتك — جاري الانتقال للسؤال التالي...",
+
     selectWeek: "اختر أسبوع التقييم",
     startExam: "بدء التقييم الأسبوعي (45 دقيقة • 20 سؤال)",
     resumeExam: "استكمال التقييم الجاري",
@@ -62,11 +72,13 @@ export const DICT = {
     addEmployee: "إضافة محاسب جديد",
     editEmployee: "تعديل بيانات المحاسب",
     exportLog: "تصدير ملف LOG (CSV)",
-    exportExcelTemplate: "تحميل نموذج Excel / CSV"
+    exportExcelTemplate: "تحميل نموذج Excel / CSV",
+    printReportBtn: "طباعة / PDF",
+    printExamBtn: "طباعة النتيجة والأخطاء (PDF)"
   },
   en: {
     brandName: "Sarah Tech Academy",
-    brandSub: "Accounting & Behavioral Performance Evaluation Platform",
+    brandSub: "Accounting Performance Evaluation Platform",
     loginTitle: "Sign In",
     loginSub: "Use your username and password to access weekly assessments and performance reports.",
     username: "Username",
@@ -86,7 +98,7 @@ export const DICT = {
     navMyProgress: "My Results & Progress",
     navAdminPanel: "Admin Panel",
     navDashboard: "Analytics Dashboard",
-    navBehaviorEval: "Behavior Eval (6-Cell)",
+    navBehaviorEval: "Performance Eval (6-Cell)",
     navEmployees: "Accountants",
     navCriteria: "Criteria Manager",
     navQuestions: "Question Bank & Excel",
@@ -100,6 +112,16 @@ export const DICT = {
     week2: "Week 2",
     week3: "Week 3",
     week4: "Week 4",
+
+    accountType: "Account Type",
+    empTypeRegular: "Current Employee",
+    empTypeCandidate: "Job Applicant (Interview)",
+    interviewTitle: "Professional Assessment (Job Interview)",
+    interviewSub: "This assessment consists of 20 questions over 45 minutes (single attempt only).",
+    startInterview: "Start Interview Assessment (45 Min • 20 Qs)",
+    interviewDoneTitle: "Your Assessment Was Submitted Successfully ✔",
+    interviewDoneSub: "Thank you for applying at Sarah Tech Academy. Management will review your result and contact you soon.",
+    answerRecorded: "✔ Answer recorded — Moving to next question...",
 
     selectWeek: "Select Assessment Week",
     startExam: "Start Weekly Assessment (45 Min • 20 Qs)",
@@ -120,14 +142,16 @@ export const DICT = {
 
     naOption: "N/A (Exclude)",
     activeWeight: "Active Weight:",
-    behaviorScore: "Calculated Behavior Score:",
+    behaviorScore: "Calculated Performance Score:",
     feedbackLabel: "Manager Feedback for Employee:",
     saveEval: "Save Weekly Evaluation",
     addCriterion: "Add New Criterion",
     addEmployee: "Add New Accountant",
     editEmployee: "Edit Accountant",
     exportLog: "Export LOG File (CSV)",
-    exportExcelTemplate: "Download CSV Template"
+    exportExcelTemplate: "Download CSV Template",
+    printReportBtn: "Print / PDF",
+    printExamBtn: "Print Result & Mistakes (PDF)"
   }
 };
 

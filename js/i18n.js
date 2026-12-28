@@ -1,7 +1,7 @@
 export const DICT = {
   ar: {
     brandName: "أكاديمية سارة تك",
-    brandSub: "منصة تقييم وتطوير الأداء المحاسبي والسلوكي",
+    brandSub: "منصة تقييم وتطوير الأداء المحاسبي",
     loginTitle: "تسجيل الدخول",
     loginSub: "استخدم اسم المستخدم وكلمة المرور للدخول إلى التقييم ولوحة الأداء.",
     username: "اسم المستخدم",
@@ -21,7 +21,7 @@ export const DICT = {
     navMyProgress: "نتائجي وتقاريري",
     navAdminPanel: "لوحة المدير",
     navDashboard: "المؤشرات والتحليل",
-    navBehaviorEval: "تقييم السلوك (6 خلايا)",
+    navBehaviorEval: "تقييم الأداء (6 خلايا)",
     navEmployees: "إدارة المحاسبين",
     navCriteria: "إدارة المعايير",
     navQuestions: "بنك الأسئلة والإكسيل",
@@ -55,7 +55,7 @@ export const DICT = {
 
     naOption: "خارج التقييم",
     activeWeight: "الوزن الفعلي:",
-    behaviorScore: "درجة السلوك المحسوبة:",
+    behaviorScore: "درجة الأداء المحسوبة:",
     feedbackLabel: "ملاحظات المدير للموظف (Feedback):",
     saveEval: "حفظ تقييم الأسبوع",
     addCriterion: "إضافة معيار جديد",

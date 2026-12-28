@@ -1,4 +1,4 @@
-import { auth, db, writeAuditLog } from "./firebase-config.js";
+ import { auth, db, writeAuditLog } from "./firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   collection,
@@ -21,6 +21,7 @@ let userProfile = null;
 let allMyExams = [];
 let allMyEvals = [];
 let activeExam = null;
+let lastFinishedExam = null;
 let examTimerInterval = null;
 let cooldownInterval = null;
 let progressChart = null;
@@ -41,6 +42,10 @@ const CATEGORIES = {
   general: { ar: "محاسبة عامة", en: "General Accounting" }
 };
 
+function isCandidateUser() {
+  return userProfile && userProfile.accountType === "candidate";
+}
+
 function getCurrentMonthKey() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
@@ -52,22 +57,75 @@ function formatDuration(sec) {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
+function openPrintWindow(title, bodyHtml) {
+  const lang = getLang();
+  const dir = lang === "ar" ? "rtl" : "ltr";
+  const win = window.open("", "_blank", "width=900,height=700");
+  if (!win) return alert(lang === "ar" ? "يرجى السماح بالنوافذ المنبثقة للطباعة" : "Please allow popups to print");
+  win.document.write(`<!DOCTYPE html>
+  <html lang="${lang}" dir="${dir}">
+  <head>
+    <meta charset="UTF-8" />
+    <title>${title}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+      body { font-family: 'Cairo', 'Inter', sans-serif; color: #182449; margin: 28px; direction: ${dir}; }
+      .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #2457cf; padding-bottom:14px; margin-bottom:20px; }
+      .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.2rem; color:#183569; }
+      .meta { background:#f4f7fc; border:1px solid #dce6f7; border-radius:10px; padding:14px; margin-bottom:18px; display:flex; flex-wrap:wrap; gap:18px; font-size:0.92rem; }
+      table { width:100%; border-collapse:collapse; margin:14px 0; font-size:0.9rem; }
+      th, td { border:1px solid #cbd5e1; padding:9px 12px; text-align:start; }
+      th { background:#1e467a; color:#fff; }
+      .qbox { border:1px solid #cbd5e1; border-radius:8px; padding:10px 14px; margin-bottom:10px; page-break-inside:avoid; }
+      .bad { color:#dc2626; }
+      .ok { color:#059669; font-weight:700; }
+      .foot { margin-top:28px; font-size:0.8rem; color:#64748b; text-align:center; border-top:1px solid #e2e8f0; padding-top:10px; }
+      @media print { body { margin: 14px; } }
+    </style>
+  </head>
+  <body>
+    <div class="hdr">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 40 40" fill="none"><path d="M12 10L28 6L22 18L8 22L12 10Z" fill="#2457cf"/><path d="M18 20L32 16L26 30L10 34L18 20Z" fill="#5ce1ca"/></svg>
+        <span>${t("brandName")}</span>
+      </div>
+      <div style="font-size:0.85rem; color:#64748b;">${new Date().toLocaleDateString()}</div>
+    </div>
+    <h2 style="margin-bottom:12px; color:#183569;">${title}</h2>
+    ${bodyHtml}
+    <div class="foot">${t("brandName")} • Sarah Tech Academy</div>
+    <script>setTimeout(() => { window.print(); }, 450);<\/script>
+  </body>
+  </html>`);
+  win.document.close();
+}
+
 function translateUIExtras() {
   const lang = getLang();
   const isAr = lang === "ar";
   if (userProfile) {
     document.getElementById("empNameDisplay").textContent = userProfile.name || userProfile.username;
     const lvlTxt = t(userProfile.level || "beginner");
-    document.getElementById("empLevelDisplay").textContent = isAr ? `المستوى: ${lvlTxt}` : `Level: ${lvlTxt}`;
+    const typeTxt = isCandidateUser() ? t("empTypeCandidate") : t("empTypeRegular");
+    document.getElementById("empLevelDisplay").textContent = isAr
+      ? `${typeTxt} • المستوى: ${lvlTxt}`
+      : `${typeTxt} • Level: ${lvlTxt}`;
     document.getElementById("lobbyLevelBadge").textContent = lvlTxt;
+    document.getElementById("navProgressBtn").classList.toggle("hidden", isCandidateUser());
   }
-  document.getElementById("lobbyTitle").textContent = isAr ? "التقييم المحاسبي الأسبوعي" : "Weekly Accounting Assessment";
-  document.getElementById("lobbyMonthLabel").textContent = isAr
-    ? `دورة شهر: ${getCurrentMonthKey()} • أربعة تقييمات أسبوعية`
-    : `Month Cycle: ${getCurrentMonthKey()} • 4 Weekly Assessments`;
+
+  if (isCandidateUser()) {
+    document.getElementById("lobbyTitle").textContent = t("interviewTitle");
+    document.getElementById("lobbyMonthLabel").textContent = t("interviewSub");
+  } else {
+    document.getElementById("lobbyTitle").textContent = isAr ? "التقييم المحاسبي الأسبوعي" : "Weekly Accounting Assessment";
+    document.getElementById("lobbyMonthLabel").textContent = isAr
+      ? `دورة شهر: ${getCurrentMonthKey()} • أربعة تقييمات أسبوعية`
+      : `Month Cycle: ${getCurrentMonthKey()} • 4 Weekly Assessments`;
+  }
+
   document.getElementById("autoSaveHint").textContent = isAr ? "يتم حفظ إجاباتك تلقائياً" : "Answers auto-saved";
   document.getElementById("backToLobbyBtn").textContent = isAr ? "العودة إلى لوحة التقييم" : "Back to Assessment Lobby";
-
   document.getElementById("lblKpiQuiz").textContent = isAr ? "متوسط الاختبارات (50%)" : "Quizzes Avg (50%)";
   document.getElementById("lblKpiBeh").textContent = isAr ? "متوسط الأداء (50%)" : "Performance Avg (50%)";
   document.getElementById("lblKpiTotal").textContent = isAr ? "النتيجة الشهرية الإجمالية" : "Overall Monthly Score";
@@ -83,24 +141,16 @@ applyLanguage(getLang());
 
 document.getElementById("themeToggleBtn").addEventListener("click", () => {
   applyTheme(getTheme() === "light" ? "dark" : "light");
-  if (!document.getElementById("tab-progress").classList.contains("hidden")) {
-    renderProgressTab();
-  }
+  if (!document.getElementById("tab-progress").classList.contains("hidden")) renderProgressTab();
 });
 
 document.getElementById("langToggleBtn").addEventListener("click", () => {
   applyLanguage(getLang() === "ar" ? "en" : "ar");
   translateUIExtras();
   renderLobby();
-  if (activeExam && !document.getElementById("examStage").classList.contains("hidden")) {
-    renderCurrentQuestion();
-  }
-  if (!document.getElementById("examResultBox").classList.contains("hidden") && activeExam) {
-    showResultScreen(activeExam);
-  }
-  if (!document.getElementById("tab-progress").classList.contains("hidden")) {
-    renderProgressTab();
-  }
+  if (activeExam && !document.getElementById("examStage").classList.contains("hidden")) renderCurrentQuestion();
+  if (!document.getElementById("examResultBox").classList.contains("hidden") && lastFinishedExam) showResultScreen(lastFinishedExam);
+  if (!document.getElementById("tab-progress").classList.contains("hidden")) renderProgressTab();
 });
 
 document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
@@ -116,37 +166,29 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
   });
 });
 
-document.getElementById("logoutBtn").addEventListener("click", async () => {
+async function handleLogout() {
   if (currentUser && userProfile) {
     await writeAuditLog({
-      uid: currentUser.uid,
-      username: userProfile.username,
-      role: userProfile.role,
-      action: "LOGOUT",
-      details: "User signed out"
+      uid: currentUser.uid, username: userProfile.username,
+      role: userProfile.role, action: "LOGOUT", details: "User signed out"
     });
   }
   await signOut(auth);
   window.location.href = "index.html";
-});
+}
+document.getElementById("logoutBtn").addEventListener("click", handleLogout);
+document.getElementById("candidateLogoutBtn").addEventListener("click", handleLogout);
 
 onAuthStateChanged(auth, async (user) => {
-  if (!user) {
-    window.location.href = "index.html";
-    return;
-  }
+  if (!user) return (window.location.href = "index.html");
   currentUser = user;
   const snap = await getDoc(doc(db, "users", user.uid));
   if (!snap.exists() || snap.data().active === false) {
     await signOut(auth);
-    window.location.href = "index.html";
-    return;
+    return (window.location.href = "index.html");
   }
   userProfile = snap.data();
-  if (userProfile.role === "admin") {
-    window.location.href = "admin.html";
-    return;
-  }
+  if (userProfile.role === "admin") return (window.location.href = "admin.html");
 
   translateUIExtras();
   await loadEmployeeData();
@@ -166,18 +208,18 @@ async function loadEmployeeData() {
         ex.timeSpentSec = EXAM_DURATION_SEC;
         ex.timedOut = true;
         await updateDoc(doc(db, "exams", ex.docId), {
-          status: "completed",
-          completedAtMs: ex.completedAtMs,
-          timeSpentSec: EXAM_DURATION_SEC,
-          timedOut: true
+          status: "completed", completedAtMs: ex.completedAtMs,
+          timeSpentSec: EXAM_DURATION_SEC, timedOut: true
         });
       }
     }
   }
 
-  const qEvals = query(collection(db, "evaluations"), where("uid", "==", currentUser.uid));
-  const evalSnap = await getDocs(qEvals);
-  allMyEvals = evalSnap.docs.map(d => ({ docId: d.id, ...d.data() }));
+  if (!isCandidateUser()) {
+    const qEvals = query(collection(db, "evaluations"), where("uid", "==", currentUser.uid));
+    const evalSnap = await getDocs(qEvals);
+    allMyEvals = evalSnap.docs.map(d => ({ docId: d.id, ...d.data() }));
+  }
 
   renderLobby();
 }
@@ -186,12 +228,46 @@ function renderLobby() {
   if (cooldownInterval) clearInterval(cooldownInterval);
   const lang = getLang();
   const isAr = lang === "ar";
-  const monthKey = getCurrentMonthKey();
+  const startBtn = document.getElementById("startExamBtn");
+  const cooldownBox = document.getElementById("cooldownBox");
+  const weeksGrid = document.getElementById("weeksGrid");
+  const candDoneCard = document.getElementById("candidateDoneCard");
 
+  cooldownBox.classList.add("hidden");
+  candDoneCard.classList.add("hidden");
+
+  // وضع المتقدم لوظيفة (الإنترفيو)
+  if (isCandidateUser()) {
+    weeksGrid.classList.add("hidden");
+    const inProg = allMyExams.find(e => e.status === "in_progress");
+    const completed = allMyExams.find(e => e.status === "completed");
+
+    if (inProg) {
+      startBtn.classList.remove("hidden");
+      startBtn.disabled = false;
+      startBtn.textContent = t("resumeExam");
+      startBtn.onclick = () => enterExamStage(inProg);
+      return;
+    }
+    if (completed) {
+      startBtn.classList.add("hidden");
+      candDoneCard.classList.remove("hidden");
+      return;
+    }
+    startBtn.classList.remove("hidden");
+    startBtn.disabled = false;
+    startBtn.textContent = t("startInterview");
+    startBtn.onclick = () => startNewExam("INTERVIEW", 1);
+    return;
+  }
+
+  // وضع الموظف الحالي (4 أسابيع)
+  weeksGrid.classList.remove("hidden");
+  startBtn.classList.remove("hidden");
+  const monthKey = getCurrentMonthKey();
   const monthExams = allMyExams.filter(e => e.monthKey === monthKey);
   const inProgress = monthExams.find(e => e.status === "in_progress");
 
-  const weeksGrid = document.getElementById("weeksGrid");
   weeksGrid.innerHTML = "";
   let nextWeek = null;
 
@@ -222,14 +298,10 @@ function renderLobby() {
     `;
   }
 
-  const startBtn = document.getElementById("startExamBtn");
-  const cooldownBox = document.getElementById("cooldownBox");
-  cooldownBox.classList.add("hidden");
-
   if (inProgress) {
     startBtn.disabled = false;
     startBtn.textContent = t("resumeExam");
-    startBtn.onclick = () => resumeExam(inProgress);
+    startBtn.onclick = () => enterExamStage(inProgress);
     return;
   }
 
@@ -309,12 +381,13 @@ async function startNewExam(monthKey, week) {
       customQuestions
     });
 
-    const examId = `${currentUser.uid}_${monthKey}_w${week}`;
+    const examId = isCandidateUser() ? `${currentUser.uid}_INTERVIEW` : `${currentUser.uid}_${monthKey}_w${week}`;
     const examObj = {
       docId: examId,
       uid: currentUser.uid,
       username: userProfile.username,
       name: userProfile.name || userProfile.username,
+      accountType: userProfile.accountType || "employee",
       level: userProfile.level || "beginner",
       monthKey,
       week,
@@ -331,9 +404,9 @@ async function startNewExam(monthKey, week) {
     await writeAuditLog({
       uid: currentUser.uid,
       username: userProfile.username,
-      role: "employee",
+      role: userProfile.accountType || "employee",
       action: "EXAM_START",
-      details: `Started ${monthKey} Week ${week} (${userProfile.level})`
+      details: isCandidateUser() ? `Started Interview Exam (${userProfile.level})` : `Started ${monthKey} Week ${week} (${userProfile.level})`
     });
 
     enterExamStage(examObj);
@@ -342,10 +415,6 @@ async function startNewExam(monthKey, week) {
     alert("Error starting exam: " + err.message);
     startBtn.disabled = false;
   }
-}
-
-function resumeExam(examObj) {
-  enterExamStage(examObj);
 }
 
 function enterExamStage(examObj) {
@@ -388,9 +457,9 @@ document.addEventListener("visibilitychange", () => {
     writeAuditLog({
       uid: currentUser.uid,
       username: userProfile.username,
-      role: "employee",
+      role: userProfile.accountType || "employee",
       action: "TAB_SWITCH_DURING_EXAM",
-      details: `Switched tab/window during Week ${activeExam.week} at Q#${qNum}`
+      details: `Switched tab/window during ${activeExam.monthKey} Q#${qNum}`
     });
   }
 });
@@ -409,7 +478,7 @@ function renderCurrentQuestion() {
 
   document.getElementById("qMetaPill").textContent = `${t(activeExam.level || "beginner")} | ${catLabel}`;
   document.getElementById("qCounterPill").textContent = t("questionOf").replace("{n}", qIndex + 1);
-  document.getElementById("scoreNowText").textContent = t("scoreNow").replace("{s}", activeExam.score || 0);
+  document.getElementById("scoreNowText").textContent = isCandidateUser() ? "" : t("scoreNow").replace("{s}", activeExam.score || 0);
   document.getElementById("questionTextBox").textContent = localized.q;
   document.getElementById("instantFeedback").textContent = "";
 
@@ -431,16 +500,17 @@ function renderCurrentQuestion() {
 function renderLadder(currentIdx) {
   const list = document.getElementById("ladderList");
   list.innerHTML = "";
+  const hideTruth = isCandidateUser();
   for (let i = 20; i >= 1; i--) {
     const idx = i - 1;
     const ans = activeExam.answers.find(a => a.qIndex === idx);
     let cls = "step-item";
     if (ans) {
-      cls += ans.isCorrect ? " done-ok" : " done-bad";
+      cls += hideTruth ? " done-neutral" : (ans.isCorrect ? " done-ok" : " done-bad");
     } else if (idx === currentIdx) {
       cls += " current";
     }
-    list.innerHTML += `<div class="${cls}"><span>#${i}</span><span>${i * 5}</span></div>`;
+    list.innerHTML += `<div class="${cls}"><span>#${i}</span><span>${hideTruth ? "●" : i * 5}</span></div>`;
   }
 }
 
@@ -455,7 +525,10 @@ async function handleSelectOption(selectedIdx, clickedBtn) {
   const allBtns = document.querySelectorAll("#optionsGrid .opt-btn");
   allBtns.forEach(b => (b.disabled = true));
 
-  if (isCorrect) {
+  if (isCandidateUser()) {
+    clickedBtn.classList.add("locked-neutral");
+    document.getElementById("instantFeedback").textContent = t("answerRecorded");
+  } else if (isCorrect) {
     clickedBtn.classList.add("correct");
     document.getElementById("instantFeedback").textContent = t("correctToast");
   } else {
@@ -466,7 +539,9 @@ async function handleSelectOption(selectedIdx, clickedBtn) {
 
   activeExam.answers.push({ qIndex, selectedIndex: selectedIdx, isCorrect });
   activeExam.score = activeExam.answers.filter(a => a.isCorrect).length * 5;
-  document.getElementById("scoreNowText").textContent = t("scoreNow").replace("{s}", activeExam.score);
+  if (!isCandidateUser()) {
+    document.getElementById("scoreNowText").textContent = t("scoreNow").replace("{s}", activeExam.score);
+  }
   renderLadder(qIndex);
 
   try {
@@ -485,7 +560,7 @@ async function handleSelectOption(selectedIdx, clickedBtn) {
     } else {
       renderCurrentQuestion();
     }
-  }, 1350);
+  }, 1150);
 }
 
 async function finishExam(timedOut) {
@@ -511,23 +586,34 @@ async function finishExam(timedOut) {
     await writeAuditLog({
       uid: currentUser.uid,
       username: userProfile.username,
-      role: "employee",
+      role: userProfile.accountType || "employee",
       action: timedOut ? "EXAM_TIMEOUT" : "EXAM_COMPLETE",
-      details: `${activeExam.monthKey} Week ${activeExam.week} • Score: ${activeExam.score}/100`
+      details: `${activeExam.monthKey} W${activeExam.week} • Score: ${activeExam.score}/100`
     });
   } catch (err) {
     console.error(err);
   }
 
+  lastFinishedExam = activeExam;
   showResultScreen(activeExam);
 }
 
 function showResultScreen(examObj) {
   const lang = getLang();
   const isAr = lang === "ar";
+  lastFinishedExam = examObj;
   document.getElementById("examLobby").classList.add("hidden");
   document.getElementById("examStage").classList.add("hidden");
   document.getElementById("examResultBox").classList.remove("hidden");
+
+  if (isCandidateUser()) {
+    document.getElementById("resultRegularSection").classList.add("hidden");
+    document.getElementById("resultCandidateSection").classList.remove("hidden");
+    return;
+  }
+
+  document.getElementById("resultRegularSection").classList.remove("hidden");
+  document.getElementById("resultCandidateSection").classList.add("hidden");
 
   document.getElementById("finalScoreBig").textContent = `${examObj.score} / 100`;
   document.getElementById("finalTimeSpent").textContent = isAr
@@ -540,9 +626,7 @@ function showResultScreen(examObj) {
   const wrongItems = [];
   examObj.questions.forEach((q, idx) => {
     const ans = examObj.answers.find(a => a.qIndex === idx);
-    if (!ans || !ans.isCorrect) {
-      wrongItems.push({ q, idx, ans });
-    }
+    if (!ans || !ans.isCorrect) wrongItems.push({ q, idx, ans });
   });
 
   if (wrongItems.length === 0) {
@@ -564,11 +648,73 @@ function showResultScreen(examObj) {
   }
 }
 
+document.getElementById("printResultBtn").addEventListener("click", () => {
+  if (!lastFinishedExam) return;
+  const lang = getLang();
+  const isAr = lang === "ar";
+  const wrongsHtml = lastFinishedExam.questions.map((q, idx) => {
+    const ans = lastFinishedExam.answers.find(a => a.qIndex === idx);
+    if (ans && ans.isCorrect) return "";
+    const loc = q[lang] || q.ar;
+    const picked = ans ? loc.options[ans.selectedIndex] : t("unanswered");
+    const right = loc.options[q.correctIndex];
+    return `<div class="qbox"><div><strong>#${idx + 1}:</strong> ${loc.q}</div><div class="bad">✖ ${t("yourAns")}: ${picked}</div><div class="ok">✔ ${t("correctAns")}: ${right}</div></div>`;
+  }).join("") || `<p class="ok">${t("noMistakes")}</p>`;
+
+  const html = `
+    <div class="meta">
+      <div><strong>${isAr ? "المحاسب" : "Accountant"}:</strong> ${userProfile.name}</div>
+      <div><strong>${isAr ? "الأسبوع" : "Week"}:</strong> ${t("week" + lastFinishedExam.week)} (${lastFinishedExam.monthKey})</div>
+      <div><strong>${isAr ? "الدرجة" : "Score"}:</strong> ${lastFinishedExam.score} / 100</div>
+      <div><strong>${isAr ? "المدة" : "Duration"}:</strong> ${formatDuration(lastFinishedExam.timeSpentSec || 0)}</div>
+    </div>
+    <h3>${t("mistakesReview")}</h3>
+    ${wrongsHtml}
+  `;
+  openPrintWindow(isAr ? "نتيجة التقييم الأسبوعي والأخطاء" : "Weekly Assessment Result & Mistakes", html);
+});
+
 document.getElementById("backToLobbyBtn").addEventListener("click", () => {
   activeExam = null;
   document.getElementById("examResultBox").classList.add("hidden");
   document.getElementById("examLobby").classList.remove("hidden");
   renderLobby();
+});
+
+document.getElementById("printProgressBtn").addEventListener("click", () => {
+  const lang = getLang();
+  const isAr = lang === "ar";
+  const monthKey = getCurrentMonthKey();
+  const mExams = allMyExams.filter(e => e.monthKey === monthKey && e.status === "completed");
+  const mEvals = allMyEvals.filter(e => e.monthKey === monthKey);
+
+  let rowsHtml = "";
+  let qSum = 0, qCnt = 0, bSum = 0, bCnt = 0;
+  for (let w = 1; w <= 4; w++) {
+    const ex = mExams.find(e => e.week === w);
+    const ev = mEvals.find(e => e.week === w);
+    if (ex) { qSum += Number(ex.score); qCnt++; }
+    if (ev) { bSum += Number(ev.totalScore); bCnt++; }
+    const comb = (ex && ev) ? `${((Number(ex.score) * 0.5) + (Number(ev.totalScore) * 0.5)).toFixed(1)}%` : "--";
+    rowsHtml += `<tr><td>${t("week" + w)}</td><td>${ex ? ex.score + " / 100" : "--"}</td><td>${ev ? Number(ev.totalScore).toFixed(1) + " / 100" : "--"}</td><td><strong>${comb}</strong></td><td>${ev?.feedback || "-"}</td></tr>`;
+  }
+  const avgQ = qCnt ? (qSum / qCnt) : 0;
+  const avgB = bCnt ? (bSum / bCnt) : 0;
+  const finalAvg = (qCnt && bCnt) ? ((avgQ * 0.5) + (avgB * 0.5)).toFixed(2) : "--";
+
+  const html = `
+    <div class="meta">
+      <div><strong>${isAr ? "المحاسب" : "Accountant"}:</strong> ${userProfile.name}</div>
+      <div><strong>${isAr ? "المستوى" : "Level"}:</strong> ${t(userProfile.level || "beginner")}</div>
+      <div><strong>${isAr ? "الشهر" : "Month"}:</strong> ${monthKey}</div>
+      <div><strong>${isAr ? "النتيجة الشهرية" : "Monthly Final"}:</strong> ${finalAvg}%</div>
+    </div>
+    <table>
+      <thead><tr><th>${isAr ? "الأسبوع" : "Week"}</th><th>${isAr ? "الاختبار (50%)" : "Quiz (50%)"}</th><th>${isAr ? "الأداء (50%)" : "Performance (50%)"}</th><th>${isAr ? "الإجمالي" : "Combined"}</th><th>${isAr ? "ملاحظات المدير" : "Manager Feedback"}</th></tr></thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  `;
+  openPrintWindow(isAr ? "تقرير الأداء الشهري للمحاسب" : "Accountant Monthly Report", html);
 });
 
 async function renderProgressTab() {
@@ -623,31 +769,13 @@ async function renderProgressTab() {
     data: {
       labels: [t("week1"), t("week2"), t("week3"), t("week4")],
       datasets: [
-        {
-          label: isAr ? "الاختبار المحاسبي" : "Accounting Quiz",
-          data: quizScores,
-          borderColor: "#2457cf",
-          backgroundColor: "rgba(36, 87, 207, 0.15)",
-          tension: 0.3,
-          spanGaps: true
-        },
-        {
-          label: isAr ? "تقييم الأداء" : "Performance Eval",
-          data: behScores,
-          borderColor: "#5ce1ca",
-          backgroundColor: "rgba(92, 225, 202, 0.15)",
-          tension: 0.3,
-          spanGaps: true
-        }
+        { label: isAr ? "الاختبار المحاسبي" : "Accounting Quiz", data: quizScores, borderColor: "#2457cf", backgroundColor: "rgba(36, 87, 207, 0.15)", tension: 0.3, spanGaps: true },
+        { label: isAr ? "تقييم الأداء" : "Performance Eval", data: behScores, borderColor: "#5ce1ca", backgroundColor: "rgba(92, 225, 202, 0.15)", tension: 0.3, spanGaps: true }
       ]
     },
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      scales: {
-        y: { min: 0, max: 100, ticks: { color: textColor } },
-        x: { ticks: { color: textColor } }
-      },
+      responsive: true, maintainAspectRatio: false,
+      scales: { y: { min: 0, max: 100, ticks: { color: textColor } }, x: { ticks: { color: textColor } } },
       plugins: { legend: { labels: { color: textColor } } }
     }
   });

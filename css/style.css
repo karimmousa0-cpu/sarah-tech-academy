@@ -1,4 +1,4 @@
-:root {
+ :root {
   --bg-page: #f4f7fc;
   --bg-card: #ffffff;
   --bg-elevated: #f8fafc;
@@ -125,6 +125,8 @@ html[lang="en"] body { font-family: 'Inter', 'Cairo', system-ui, sans-serif; }
 .badge-ok { background: rgba(16,185,129,0.14); color: var(--success); border-color: rgba(16,185,129,0.3); }
 .badge-warn { background: rgba(245,158,11,0.15); color: var(--gold); border-color: rgba(245,158,11,0.35); }
 .badge-bad { background: rgba(239,68,68,0.14); color: var(--danger); border-color: rgba(239,68,68,0.3); }
+.badge-candidate { background: rgba(139,92,246,0.15); color: #7c3aed; border-color: rgba(139,92,246,0.35); }
+[data-theme="dark"] .badge-candidate { color: #c4b5fd; }
 
 /* Login Page */
 .login-wrapper {
@@ -394,6 +396,10 @@ tr:hover td { background: var(--bg-elevated); }
   border-color: var(--danger) !important;
   box-shadow: 0 0 20px rgba(239, 68, 68, 0.45);
 }
+.opt-btn.locked-neutral {
+  background: rgba(59, 130, 246, 0.38) !important;
+  border-color: var(--mint) !important;
+}
 .ladder-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .step-item {
   padding: 7px 10px;
@@ -408,6 +414,7 @@ tr:hover td { background: var(--bg-elevated); }
 }
 .step-item.done-ok { background: rgba(16,185,129,0.16); color: var(--success); border-color: var(--success); }
 .step-item.done-bad { background: rgba(239,68,68,0.16); color: var(--danger); border-color: var(--danger); }
+.step-item.done-neutral { background: rgba(59,130,246,0.16); color: var(--brand-blue); border-color: var(--brand-blue); }
 .step-item.current { background: var(--brand-blue); color: #fff; border-color: var(--mint); }
 
 /* 6-Cell Behavior Matrix */
@@ -463,7 +470,6 @@ tr:hover td { background: var(--bg-elevated); }
   box-shadow: var(--shadow);
 }
 
-/* Tablet & Mobile Responsive */
 @media (max-width: 900px) {
   .app-shell { flex-direction: column; }
   .sidebar { width: 100%; padding: 14px; }
@@ -488,4 +494,10 @@ tr:hover td { background: var(--bg-elevated); }
   .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
   .kpi-val { font-size: 1.4rem; }
   .input, .select, .textarea { font-size: 16px; }
+}
+
+@media print {
+  .sidebar, .topbar, .btn, .nav-btn { display: none !important; }
+  body { background: #fff !important; color: #000 !important; }
+  .card { box-shadow: none !important; border: 1px solid #ccc !important; break-inside: avoid; }
 }

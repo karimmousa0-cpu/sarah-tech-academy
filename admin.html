@@ -60,7 +60,7 @@
         <section id="tab-dashboard">
           <div class="kpi-grid">
             <div class="kpi-card">
-              <div class="kpi-label" data-tr="kpiEmp">إجمالي المحاسبين</div>
+              <div class="kpi-label" data-tr="kpiEmp">المحاسبين الحاليين</div>
               <div class="kpi-val" id="kpiEmpCount">0</div>
             </div>
             <div class="kpi-card">
@@ -86,7 +86,7 @@
           </div>
 
           <div class="card">
-            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-tr="recentExamsHeading">نتائج الاختبارات المحاسبية ومراجعة أخطاء المحاسبين</h3>
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-tr="recentExamsHeading">نتائج اختبارات المحاسبين الحاليين</h3>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -96,10 +96,29 @@
                     <th data-tr="colLevel">المستوى</th>
                     <th data-tr="colScore">الدرجة</th>
                     <th data-tr="colTime">الوقت</th>
-                    <th data-tr="colAction">تفاصيل الأخطاء</th>
+                    <th data-tr="colAction">الأخطاء والطباعة</th>
                   </tr>
                 </thead>
                 <tbody id="examResultsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-tr="interviewExamsHeading">نتائج اختبارات المتقدمين للوظائف (الإنترفيو)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-tr="colCandidate">المتقدم</th>
+                    <th data-tr="colLevel">المستوى</th>
+                    <th data-tr="colScore">الدرجة</th>
+                    <th data-tr="colTime">الوقت</th>
+                    <th data-tr="colDate">التاريخ</th>
+                    <th data-tr="colAction">الأخطاء والطباعة</th>
+                  </tr>
+                </thead>
+                <tbody id="interviewResultsBody"></tbody>
               </table>
             </div>
           </div>
@@ -137,7 +156,7 @@
           </div>
         </section>
 
-        <!-- TAB 3: EMPLOYEES MANAGEMENT -->
+        <!-- TAB 3: EMPLOYEES & CANDIDATES MANAGEMENT -->
         <section id="tab-employees" class="hidden">
           <div class="card">
             <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:14px;" data-i18n="addEmployee">إضافة محاسب جديد</h3>
@@ -162,6 +181,13 @@
                   <option value="pro" data-i18n="pro">محترف</option>
                 </select>
               </div>
+              <div class="field" style="grid-column:1/-1;">
+                <label data-i18n="accountType">نوع الحساب</label>
+                <select id="newEmpAccountType" class="select">
+                  <option value="employee" data-i18n="empTypeRegular">موظف حالي</option>
+                  <option value="candidate" data-i18n="empTypeCandidate">متقدم لوظيفة (إنترفيو)</option>
+                </select>
+              </div>
               <div style="grid-column:1/-1;">
                 <div id="empMsg" class="alert-msg hidden"></div>
                 <button type="submit" class="btn btn-primary" data-i18n="addEmployee">إضافة محاسب جديد</button>
@@ -178,8 +204,9 @@
               <table>
                 <thead>
                   <tr>
-                    <th data-tr="colEmp">المحاسب</th>
+                    <th data-tr="colEmp">الاسم</th>
                     <th data-i18n="username">اسم المستخدم</th>
+                    <th data-i18n="accountType">نوع الحساب</th>
                     <th data-tr="colLevel">المستوى</th>
                     <th data-tr="colStatus">الحالة</th>
                     <th data-tr="colManage">التحكم</th>
@@ -328,6 +355,7 @@
                     <th data-tr="colQuiz50">الاختبارات (50%)</th>
                     <th data-tr="colBeh50">الأداء (50%)</th>
                     <th data-tr="colFinal100">النتيجة النهائية</th>
+                    <th data-tr="colPrint">طباعة / PDF</th>
                   </tr>
                 </thead>
                 <tbody id="reportTableBody"></tbody>
@@ -391,6 +419,13 @@
         <input id="editEmpName" class="input" />
       </div>
       <div class="field">
+        <label data-i18n="accountType">نوع الحساب</label>
+        <select id="editEmpAccountType" class="select">
+          <option value="employee" data-i18n="empTypeRegular">موظف حالي</option>
+          <option value="candidate" data-i18n="empTypeCandidate">متقدم لوظيفة (إنترفيو)</option>
+        </select>
+      </div>
+      <div class="field">
         <label data-tr="colLevel">المستوى</label>
         <select id="editEmpLevel" class="select">
           <option value="beginner" data-i18n="beginner">مبتدئ</option>
@@ -450,9 +485,12 @@
   <!-- View Exam Mistakes Modal -->
   <div id="mistakesModal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <div class="flex justify-between items-center mb-3">
+      <div class="flex justify-between items-center mb-3" style="flex-wrap:wrap; gap:8px;">
         <h3 id="mistakesModalTitle" style="font-size:1.1rem; font-weight:800;">تفاصيل الأخطاء</h3>
-        <button class="btn btn-sm" id="closeMistakesModal">✕</button>
+        <div class="flex gap-2">
+          <button class="btn btn-primary btn-sm" id="printModalExamBtn" data-i18n="printExamBtn">طباعة النتيجة والأخطاء (PDF)</button>
+          <button class="btn btn-sm" id="closeMistakesModal">✕</button>
+        </div>
       </div>
       <div id="mistakesModalBody"></div>
     </div>

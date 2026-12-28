@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
@@ -32,7 +32,7 @@
 
         <nav class="nav-list">
           <button class="nav-btn active" data-tab="dashboard" data-i18n="navDashboard">المؤشرات والتحليل</button>
-          <button class="nav-btn" data-tab="behavior" data-i18n="navBehaviorEval">تقييم السلوك (6 خلايا)</button>
+          <button class="nav-btn" data-tab="behavior" data-i18n="navBehaviorEval">تقييم الأداء (6 خلايا)</button>
           <button class="nav-btn" data-tab="employees" data-i18n="navEmployees">إدارة المحاسبين</button>
           <button class="nav-btn" data-tab="criteria" data-i18n="navCriteria">إدارة المعايير</button>
           <button class="nav-btn" data-tab="questions" data-i18n="navQuestions">بنك الأسئلة والإكسيل</button>
@@ -68,7 +68,7 @@
               <div class="kpi-val mint" id="kpiTeamQuiz">--</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label" data-tr="kpiBeh">متوسط السلوك (50%)</div>
+              <div class="kpi-label" data-tr="kpiBeh">متوسط الأداء (50%)</div>
               <div class="kpi-val" id="kpiTeamBeh">--</div>
             </div>
             <div class="kpi-card">
@@ -105,13 +105,14 @@
           </div>
         </section>
 
-        <!-- TAB 2: BEHAVIOR EVALUATION (6-CELL MATRIX) -->
+        <!-- TAB 2: PERFORMANCE EVALUATION (6-CELL MATRIX) -->
         <section id="tab-behavior" class="hidden">
           <div class="card">
             <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:12px;">
               <div class="flex gap-2" style="flex-wrap:wrap; flex:1;">
-                <select id="evalEmpSelect" class="select" style="max-width:260px;"></select>
-                <select id="evalWeekSelect" class="select" style="max-width:190px;">
+                <select id="evalEmpSelect" class="select" style="max-width:230px;"></select>
+                <select id="evalMonthSelect" class="select" style="max-width:190px;"></select>
+                <select id="evalWeekSelect" class="select" style="max-width:170px;">
                   <option value="1" data-i18n="week1">الأسبوع الأول</option>
                   <option value="2" data-i18n="week2">الأسبوع الثاني</option>
                   <option value="3" data-i18n="week3">الأسبوع الثالث</option>
@@ -119,7 +120,7 @@
                 </select>
               </div>
               <div style="background:linear-gradient(135deg, var(--navy-grad-top), var(--brand-blue)); color:#fff; padding:10px 18px; border-radius:12px; font-weight:800;">
-                <span data-i18n="behaviorScore">درجة السلوك المحسوبة:</span>
+                <span data-i18n="behaviorScore">درجة الأداء المحسوبة:</span>
                 <span id="liveBehScore">0.00</span> / 100
               </div>
             </div>
@@ -140,18 +141,18 @@
         <section id="tab-employees" class="hidden">
           <div class="card">
             <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:14px;" data-i18n="addEmployee">إضافة محاسب جديد</h3>
-            <form id="addEmpForm" class="grid-2">
+            <form id="addEmpForm" class="grid-2" autocomplete="off">
               <div class="field">
                 <label data-tr="lblFullName">الاسم بالكامل</label>
-                <input id="newEmpName" class="input" required />
+                <input id="newEmpName" class="input" autocomplete="off" required />
               </div>
               <div class="field">
                 <label data-i18n="username">اسم المستخدم</label>
-                <input id="newEmpUsername" class="input" placeholder="ahmed.ali" required />
+                <input id="newEmpUsername" class="input" autocomplete="off" placeholder="ahmed.ali" required />
               </div>
               <div class="field">
                 <label data-i18n="password">كلمة المرور</label>
-                <input id="newEmpPassword" class="input" type="password" minlength="6" required />
+                <input id="newEmpPassword" class="input" type="password" autocomplete="new-password" minlength="6" required />
               </div>
               <div class="field">
                 <label data-tr="colLevel">المستوى</label>
@@ -169,7 +170,10 @@
           </div>
 
           <div class="card">
-            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-i18n="navEmployees">إدارة المحاسبين</h3>
+            <div class="flex justify-between items-center mb-3" style="flex-wrap:wrap; gap:10px;">
+              <h3 style="font-size:1.05rem; font-weight:800;" data-i18n="navEmployees">إدارة المحاسبين</h3>
+              <button class="btn btn-sm btn-danger" id="bulkResetBtn" data-tr="btnBulkReset">تصفير بيانات جميع المحاسبين</button>
+            </div>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -301,9 +305,10 @@
             <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:12px;">
               <div>
                 <h3 style="font-size:1.1rem; font-weight:800;" data-i18n="navMonthlyReport">التقرير النهائي (الأسبوع 4)</h3>
-                <p class="text-muted" data-tr="reportSub">50% متوسط الاختبارات + 50% متوسط السلوك والأداء</p>
+                <p class="text-muted" data-tr="reportSub">50% متوسط الاختبارات + 50% متوسط الأداء</p>
               </div>
               <div class="flex gap-2" style="flex-wrap:wrap; align-items:center;">
+                <select id="reportMonthSelect" class="select" style="width:auto; min-width:170px;"></select>
                 <label class="flex items-center gap-2" style="font-size:0.86rem; font-weight:700; cursor:pointer;">
                   <input type="checkbox" id="showLeaderboardToggle" />
                   <span data-tr="lblShowLb">إظهار الترتيب للمحاسبين</span>
@@ -321,7 +326,7 @@
                     <th data-tr="colEmp">المحاسب</th>
                     <th data-tr="colLevel">المستوى</th>
                     <th data-tr="colQuiz50">الاختبارات (50%)</th>
-                    <th data-tr="colBeh50">السلوك (50%)</th>
+                    <th data-tr="colBeh50">الأداء (50%)</th>
                     <th data-tr="colFinal100">النتيجة النهائية</th>
                   </tr>
                 </thead>
@@ -346,6 +351,7 @@
                   <option value="EXAM_TIMEOUT">EXAM_TIMEOUT</option>
                   <option value="TAB_SWITCH_DURING_EXAM">TAB_SWITCH</option>
                   <option value="EVAL_SAVE">EVAL_SAVE</option>
+                  <option value="DATA_RESET">DATA_RESET</option>
                   <option value="USER_CREATE">USER_CREATE</option>
                   <option value="USER_EDIT">USER_EDIT</option>
                   <option value="QUESTIONS_IMPORT">QUESTIONS_IMPORT</option>
@@ -402,6 +408,41 @@
       <div class="flex justify-between mt-4">
         <button class="btn" id="closeEditEmpModal" data-tr="btnClose">إغلاق</button>
         <button class="btn btn-primary" id="saveEditEmpBtn" data-tr="btnSaveChanges">حفظ التعديلات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Data Modal -->
+  <div id="resetDataModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 id="resetModalTitle" style="font-size:1.15rem; font-weight:800; margin-bottom:14px;" data-tr="resetTitle">تصفير / مسح بيانات التقييم</h3>
+      <input type="hidden" id="resetTargetUid" />
+      <div class="field">
+        <label data-tr="lblResetMonth">الشهر</label>
+        <select id="resetMonthSelect" class="select"></select>
+      </div>
+      <div class="field">
+        <label data-tr="lblResetScope">نطاق الأسابيع</label>
+        <select id="resetScopeSelect" class="select">
+          <option value="ALL" data-tr="optAllWeeks">جميع الأسابيع (مسح كامل)</option>
+          <option value="1" data-i18n="week1">الأسبوع الأول</option>
+          <option value="2" data-i18n="week2">الأسبوع الثاني</option>
+          <option value="3" data-i18n="week3">الأسبوع الثالث</option>
+          <option value="4" data-i18n="week4">الأسبوع الرابع</option>
+        </select>
+      </div>
+      <div class="field">
+        <label data-tr="lblResetType">نوع البيانات المراد مسحها</label>
+        <select id="resetTypeSelect" class="select">
+          <option value="both" data-tr="optBoth">الاختبار المحاسبي + تقييم الأداء معاً</option>
+          <option value="exam" data-tr="optExamOnly">الاختبار المحاسبي فقط</option>
+          <option value="eval" data-tr="optEvalOnly">تقييم الأداء فقط</option>
+        </select>
+      </div>
+      <div class="alert-msg alert-error" data-tr="resetWarn">تنبيه: سيتم حذف البيانات المحددة نهائياً ولا يمكن التراجع بعد التأكيد.</div>
+      <div class="flex justify-between mt-4">
+        <button class="btn" id="closeResetModal" data-tr="btnClose">إغلاق</button>
+        <button class="btn btn-danger" id="confirmResetBtn" data-tr="btnConfirmReset">تأكيد المسح النهائي</button>
       </div>
     </div>
   </div>

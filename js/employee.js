@@ -13,8 +13,8 @@ import {
 import { applyLanguage, applyTheme, getLang, getTheme, t } from "./i18n.js";
 import { buildWeeklyExamQuestions } from "./questions-bank.js";
 
-const EXAM_DURATION_SEC = 45 * 60; // 45 دقيقة
-const WEEK_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 7 أيام بالمللي ثانية
+const EXAM_DURATION_SEC = 45 * 60;
+const WEEK_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000;
 
 let currentUser = null;
 let userProfile = null;
@@ -69,17 +69,16 @@ function translateUIExtras() {
   document.getElementById("backToLobbyBtn").textContent = isAr ? "العودة إلى لوحة التقييم" : "Back to Assessment Lobby";
 
   document.getElementById("lblKpiQuiz").textContent = isAr ? "متوسط الاختبارات (50%)" : "Quizzes Avg (50%)";
-  document.getElementById("lblKpiBeh").textContent = isAr ? "متوسط السلوك (50%)" : "Behavior Avg (50%)";
+  document.getElementById("lblKpiBeh").textContent = isAr ? "متوسط الأداء (50%)" : "Performance Avg (50%)";
   document.getElementById("lblKpiTotal").textContent = isAr ? "النتيجة الشهرية الإجمالية" : "Overall Monthly Score";
   document.getElementById("lblKpiTrend").textContent = isAr ? "معدل التحسن الأسبوعي" : "Weekly Improvement";
-  document.getElementById("chartTitle").textContent = isAr ? "مقارنة الأداء الأسبوعي (الاختبار مقابل السلوك)" : "Weekly Performance Comparison (Quiz vs Behavior)";
+  document.getElementById("chartTitle").textContent = isAr ? "مقارنة النتائج الأسبوعية (الاختبار مقابل تقييم الأداء)" : "Weekly Comparison (Quiz vs Performance)";
   document.getElementById("weeklyCardsTitle").textContent = isAr ? "تفاصيل الأسابيع وملاحظات المدير" : "Weekly Breakdown & Manager Feedback";
   document.getElementById("leaderboardTitle").textContent = isAr ? "الترتيب العام للشهر" : "Monthly Leaderboard";
   document.getElementById("thName").textContent = isAr ? "المحاسب" : "Accountant";
   document.getElementById("thScore").textContent = isAr ? "النتيجة النهائية" : "Final Score";
 }
 
-// التهيئة الأولية للغة والثيم
 applyLanguage(getLang());
 
 document.getElementById("themeToggleBtn").addEventListener("click", () => {
@@ -104,10 +103,9 @@ document.getElementById("langToggleBtn").addEventListener("click", () => {
   }
 });
 
-// التنقل بين التبويبات
 document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
   btn.addEventListener("click", () => {
-    if (activeExam && activeExam.status === "in_progress") return; // منع المغادرة أثناء الامتحان
+    if (activeExam && activeExam.status === "in_progress") return;
     const tab = btn.getAttribute("data-tab");
     document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
@@ -132,7 +130,6 @@ document.getElementById("logoutBtn").addEventListener("click", async () => {
   window.location.href = "index.html";
 });
 
-// التحقق من الجلسة
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
     window.location.href = "index.html";
@@ -160,7 +157,6 @@ async function loadEmployeeData() {
   const examSnap = await getDocs(qExams);
   allMyExams = examSnap.docs.map(d => ({ docId: d.id, ...d.data() }));
 
-  // لو في امتحان مفتوح وانتهى وقته أثناء إغلاق المتصفح يتم إغلاقه تلقائياً
   for (const ex of allMyExams) {
     if (ex.status === "in_progress") {
       const elapsed = Math.floor((Date.now() - ex.startedAtMs) / 1000);
@@ -195,7 +191,6 @@ function renderLobby() {
   const monthExams = allMyExams.filter(e => e.monthKey === monthKey);
   const inProgress = monthExams.find(e => e.status === "in_progress");
 
-  // رسم بطاقات الأسابيع الأربعة
   const weeksGrid = document.getElementById("weeksGrid");
   weeksGrid.innerHTML = "";
   let nextWeek = null;
@@ -244,7 +239,6 @@ function renderLobby() {
     return;
   }
 
-  // التحقق من شرط المرة الواحدة أسبوعياً (7 أيام من آخر تقييم مكتمل)
   const completedAll = allMyExams
     .filter(e => e.status === "completed" && e.completedAtMs)
     .sort((a, b) => b.completedAtMs - a.completedAtMs);
@@ -293,7 +287,6 @@ async function startNewExam(monthKey, week) {
   startBtn.disabled = true;
 
   try {
-    // جلب الأسئلة المضافة من المدير (Excel / Manual)
     const packsSnap = await getDocs(collection(db, "question_packs"));
     let customQuestions = [];
     packsSnap.forEach(d => {
@@ -301,7 +294,6 @@ async function startNewExam(monthKey, week) {
       if (Array.isArray(data.items)) customQuestions = customQuestions.concat(data.items);
     });
 
-    // جمع معرفات الأسئلة السابقة لمنع التكرار
     const seenIds = [];
     allMyExams.forEach(ex => {
       if (Array.isArray(ex.questions)) {
@@ -390,7 +382,6 @@ function startExamTimer() {
   examTimerInterval = setInterval(tick, 1000);
 }
 
-// تسجيل خروج الموظف من تبويب الامتحان في ملف LOG
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && activeExam && activeExam.status === "in_progress") {
     const qNum = (activeExam.answers?.length || 0) + 1;
@@ -612,7 +603,6 @@ async function renderProgressTab() {
 
   document.getElementById("kpiTotalAvg").textContent = totalMonthly !== null ? `${totalMonthly.toFixed(1)}%` : "--";
 
-  // حساب التحسن بين آخر أسبوعين متاحين
   const combinedPerWeek = [0, 1, 2, 3].map(i => {
     if (quizScores[i] !== null && behScores[i] !== null) return (quizScores[i] + behScores[i]) / 2;
     return quizScores[i] ?? behScores[i] ?? null;
@@ -625,7 +615,6 @@ async function renderProgressTab() {
     document.getElementById("kpiTrend").textContent = "--";
   }
 
-  // رسم بياني أسبوعي
   const ctx = document.getElementById("empProgressChart").getContext("2d");
   if (progressChart) progressChart.destroy();
   const textColor = getComputedStyle(document.documentElement).getPropertyValue("--text-main").trim();
@@ -643,7 +632,7 @@ async function renderProgressTab() {
           spanGaps: true
         },
         {
-          label: isAr ? "السلوك والأداء" : "Behavior & Performance",
+          label: isAr ? "تقييم الأداء" : "Performance Eval",
           data: behScores,
           borderColor: "#5ce1ca",
           backgroundColor: "rgba(92, 225, 202, 0.15)",
@@ -663,7 +652,6 @@ async function renderProgressTab() {
     }
   });
 
-  // تفاصيل الأسابيع + ملاحظات المدير
   const detailsDiv = document.getElementById("weeklyDetailsList");
   detailsDiv.innerHTML = "";
   for (let w = 1; w <= 4; w++) {
@@ -679,7 +667,7 @@ async function renderProgressTab() {
           <strong>${t("week" + w)}</strong>
           <div class="flex gap-2" style="flex-wrap:wrap;">
             <span class="badge">${isAr ? "الاختبار" : "Quiz"}: ${qTxt}</span>
-            <span class="badge">${isAr ? "السلوك" : "Behavior"}: ${bTxt}</span>
+            <span class="badge">${isAr ? "الأداء" : "Performance"}: ${bTxt}</span>
             <span class="badge badge-ok">${isAr ? "الإجمالي (50/50)" : "Combined"}: ${comb}</span>
           </div>
         </div>
@@ -688,7 +676,6 @@ async function renderProgressTab() {
     `;
   }
 
-  // التحقق من تفعيل عرض الترتيب العام من المدير
   const lbCard = document.getElementById("leaderboardCard");
   try {
     const setSnap = await getDoc(doc(db, "settings", "general"));

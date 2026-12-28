@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
@@ -31,7 +31,7 @@
 
         <nav class="nav-list">
           <button class="nav-btn active" data-tab="assessment" data-i18n="navAssessment">التقييم</button>
-          <button class="nav-btn" data-tab="progress" data-i18n="navMyProgress">نتائجي وتقاريري</button>
+          <button class="nav-btn" id="navProgressBtn" data-tab="progress" data-i18n="navMyProgress">نتائجي وتقاريري</button>
         </nav>
       </div>
 
@@ -67,6 +67,12 @@
             <div id="cooldownBox" class="alert-msg hidden" style="background:rgba(245,158,11,0.12); border:1px solid var(--gold); color:var(--text-main); text-align:center; padding:18px;">
               <div style="font-weight:800; font-size:1rem;" id="cooldownTitle"></div>
               <div id="cooldownTimer" style="font-size:1.55rem; font-weight:800; color:var(--gold); margin-top:6px; font-variant-numeric:tabular-nums;"></div>
+            </div>
+
+            <!-- Candidate Completed Message -->
+            <div id="candidateDoneCard" class="alert-msg alert-success hidden" style="text-align:center; padding:26px;">
+              <h3 style="font-size:1.25rem; font-weight:800; margin-bottom:8px;" data-i18n="interviewDoneTitle">تم استلام اختبارك بنجاح ✔</h3>
+              <p data-i18n="interviewDoneSub">شكراً لتقديمك في أكاديمية سارة تك. سيتم مراجعة نتيجتك والتواصل معك من قِبل الإدارة قريباً.</p>
             </div>
 
             <div id="lobbyActionArea" class="mt-4">
@@ -107,29 +113,43 @@
 
           <!-- Post-Exam Result & Mistakes Review -->
           <div id="examResultBox" class="card hidden">
-            <div style="text-align:center; padding-bottom:20px; border-bottom:1px solid var(--border-color);">
-              <h2 style="font-size:1.5rem; font-weight:800; color:var(--brand-blue);" data-i18n="examFinished">انتهى التقييم الأسبوعي!</h2>
-              <div style="font-size:2.6rem; font-weight:800; color:var(--mint-text); margin:10px 0;" id="finalScoreBig">0 / 100</div>
-              <div class="text-muted" id="finalTimeSpent"></div>
+            <div id="resultRegularSection">
+              <div style="text-align:center; padding-bottom:20px; border-bottom:1px solid var(--border-color);">
+                <h2 style="font-size:1.5rem; font-weight:800; color:var(--brand-blue);" data-i18n="examFinished">انتهى التقييم الأسبوعي!</h2>
+                <div style="font-size:2.6rem; font-weight:800; color:var(--mint-text); margin:10px 0;" id="finalScoreBig">0 / 100</div>
+                <div class="text-muted" id="finalTimeSpent"></div>
+                <button id="printResultBtn" class="btn btn-sm mt-2" data-i18n="printExamBtn">طباعة النتيجة والأخطاء (PDF)</button>
+              </div>
+
+              <div class="mt-4">
+                <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:12px;" data-i18n="mistakesReview">مراجعة الأسئلة الخاطئة</h3>
+                <div id="mistakesList"></div>
+                <button id="backToLobbyBtn" class="btn btn-primary mt-4" style="width:100%;"></button>
+              </div>
             </div>
 
-            <div class="mt-4">
-              <h3 style="font-size:1.1rem; font-weight:800; margin-bottom:12px;" data-i18n="mistakesReview">مراجعة الأسئلة الخاطئة</h3>
-              <div id="mistakesList"></div>
-              <button id="backToLobbyBtn" class="btn btn-primary mt-4" style="width:100%;"></button>
+            <div id="resultCandidateSection" class="hidden" style="text-align:center; padding:30px 10px;">
+              <h2 style="font-size:1.5rem; font-weight:800; color:var(--success); margin-bottom:10px;" data-i18n="interviewDoneTitle">تم استلام اختبارك بنجاح ✔</h2>
+              <p class="text-muted" style="font-size:1rem; max-width:520px; margin:0 auto;" data-i18n="interviewDoneSub"></p>
+              <button id="candidateLogoutBtn" class="btn btn-primary mt-4" data-i18n="logout">تسجيل الخروج</button>
             </div>
           </div>
         </section>
 
         <!-- TAB 2: MY RESULTS & PROGRESS -->
         <section id="tab-progress" class="hidden">
+          <div class="flex justify-between items-center mb-3" style="flex-wrap:wrap; gap:10px;">
+            <h3 id="progressHeadTitle" style="font-size:1.1rem; font-weight:800;" data-i18n="navMyProgress">نتائجي وتقاريري</h3>
+            <button id="printProgressBtn" class="btn btn-primary btn-sm" data-i18n="printReportBtn">طباعة / PDF</button>
+          </div>
+
           <div class="kpi-grid">
             <div class="kpi-card">
               <div class="kpi-label" id="lblKpiQuiz">متوسط الاختبارات (50%)</div>
               <div class="kpi-val" id="kpiQuizAvg">--</div>
             </div>
             <div class="kpi-card">
-              <div class="kpi-label" id="lblKpiBeh">متوسط السلوك (50%)</div>
+              <div class="kpi-label" id="lblKpiBeh">متوسط الأداء (50%)</div>
               <div class="kpi-val mint" id="kpiBehAvg">--</div>
             </div>
             <div class="kpi-card">

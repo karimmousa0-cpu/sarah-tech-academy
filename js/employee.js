@@ -20,6 +20,7 @@ let currentUser = null;
 let userProfile = null;
 let allMyExams = [];
 let allMyEvals = [];
+let lecturesList = null;
 let activeExam = null;
 let lastFinishedExam = null;
 let examTimerInterval = null;
@@ -112,6 +113,7 @@ function translateUIExtras() {
       : `${typeTxt} • Level: ${lvlTxt}`;
     document.getElementById("lobbyLevelBadge").textContent = lvlTxt;
     document.getElementById("navProgressBtn").classList.toggle("hidden", isCandidateUser());
+    document.getElementById("navLecturesBtn").classList.toggle("hidden", isCandidateUser());
   }
 
   if (isCandidateUser()) {
@@ -150,6 +152,7 @@ document.getElementById("langToggleBtn").addEventListener("click", () => {
   renderLobby();
   if (activeExam && !document.getElementById("examStage").classList.contains("hidden")) renderCurrentQuestion();
   if (!document.getElementById("examResultBox").classList.contains("hidden") && lastFinishedExam) showResultScreen(lastFinishedExam);
+  if (!document.getElementById("tab-lectures").classList.contains("hidden")) renderLecturesTab();
   if (!document.getElementById("tab-progress").classList.contains("hidden")) renderProgressTab();
 });
 
@@ -160,8 +163,11 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
     document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
     document.getElementById("tab-assessment").classList.toggle("hidden", tab !== "assessment");
+    document.getElementById("tab-lectures").classList.toggle("hidden", tab !== "lectures");
     document.getElementById("tab-progress").classList.toggle("hidden", tab !== "progress");
-    document.getElementById("pageHeaderTitle").textContent = t(tab === "assessment" ? "navAssessment" : "navMyProgress");
+    const titles = { assessment: "navAssessment", lectures: "navLectures", progress: "navMyProgress" };
+    document.getElementById("pageHeaderTitle").textContent = t(titles[tab]);
+    if (tab === "lectures") renderLecturesTab();
     if (tab === "progress") renderProgressTab();
   });
 });
@@ -224,6 +230,59 @@ async function loadEmployeeData() {
   renderLobby();
 }
 
+// ================= قسم المحاضرات =================
+async function renderLecturesTab() {
+  const container = document.getElementById("empLecturesList");
+  const lang = getLang();
+  const isAr = lang === "ar";
+
+  if (lecturesList === null) {
+    container.innerHTML = `<p class="text-muted">${isAr ? "جاري تحميل المحاضرات..." : "Loading lectures..."}</p>`;
+    const snap = await getDoc(doc(db, "settings", "lectures"));
+    lecturesList = snap.exists() && Array.isArray(snap.data().items) ? snap.data().items : [];
+  }
+
+  if (lecturesList.length === 0) {
+    container.innerHTML = `<div class="alert-msg" style="background:var(--bg-elevated); border:1px solid var(--border-color);">${t("noLecturesYet")}</div>`;
+    return;
+  }
+
+  container.innerHTML = "";
+  lecturesList.forEach((lec, idx) => {
+    const title = (isAr ? lec.titleAr : lec.titleEn) || lec.titleAr;
+    const desc = (isAr ? lec.descAr : lec.descEn) || lec.descAr || "";
+    const dt = lec.createdAtMs ? new Date(lec.createdAtMs).toLocaleDateString() : "";
+
+    const card = document.createElement("div");
+    card.className = "crit-row";
+    card.innerHTML = `
+      <div style="flex:1; min-width:220px;">
+        <div style="font-weight:800; font-size:1rem;">${idx + 1}. ${title}</div>
+        ${desc ? `<div class="text-muted mt-2">${desc}</div>` : ""}
+        <div style="font-size:0.76rem; color:var(--mint-text); font-weight:700; margin-top:4px;">${dt}</div>
+      </div>
+      <button class="btn btn-primary btn-sm open-lec-btn">${t("openLectureBtn")}</button>
+    `;
+
+    card.querySelector(".open-lec-btn").addEventListener("click", async () => {
+      if (lec.mode === "link" && lec.url) {
+        window.open(lec.url, "_blank", "noopener");
+      } else {
+        const cSnap = await getDoc(doc(db, "settings", `lec_${lec.id}`));
+        if (!cSnap.exists() || !cSnap.data().html) {
+          return alert(isAr ? "تعذر تحميل محتوى المحاضرة" : "Could not load lecture content");
+        }
+        const win = window.open("", "_blank");
+        if (!win) return alert(isAr ? "يرجى السماح بالنوافذ المنبثقة" : "Please allow popups");
+        win.document.write(cSnap.data().html);
+        win.document.close();
+      }
+    });
+
+    container.appendChild(card);
+  });
+}
+
 function renderLobby() {
   if (cooldownInterval) clearInterval(cooldownInterval);
   const lang = getLang();
@@ -236,7 +295,6 @@ function renderLobby() {
   cooldownBox.classList.add("hidden");
   candDoneCard.classList.add("hidden");
 
-  // وضع المتقدم لوظيفة (الإنترفيو)
   if (isCandidateUser()) {
     weeksGrid.classList.add("hidden");
     const inProg = allMyExams.find(e => e.status === "in_progress");
@@ -261,7 +319,6 @@ function renderLobby() {
     return;
   }
 
-  // وضع الموظف الحالي (4 أسابيع)
   weeksGrid.classList.remove("hidden");
   startBtn.classList.remove("hidden");
   const monthKey = getCurrentMonthKey();

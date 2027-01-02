@@ -18,6 +18,7 @@
     errInactive: "تم إيقاف هذا الحساب مؤقتاً. تواصل مع مدير الحسابات.",
 
     navAssessment: "التقييم",
+    navLectures: "المحاضرات",
     navMyProgress: "نتائجي وتقاريري",
     navAdminPanel: "لوحة المدير",
     navDashboard: "المؤشرات والتحليل",
@@ -45,6 +46,10 @@
     interviewDoneTitle: "تم استلام اختبارك بنجاح ✔",
     interviewDoneSub: "شكراً لتقديمك في أكاديمية سارة تك. سيتم مراجعة نتيجتك والتواصل معك من قِبل الإدارة قريباً.",
     answerRecorded: "✔ تم تسجيل إجابتك — جاري الانتقال للسؤال التالي...",
+
+    lecturesSub: "المحاضرات والمادة العلمية الخاصة بأكاديمية سارة تك",
+    openLectureBtn: "فتح / طباعة المحاضرة (PDF)",
+    noLecturesYet: "لا توجد محاضرات مضافة حالياً.",
 
     selectWeek: "اختر أسبوع التقييم",
     startExam: "بدء التقييم الأسبوعي (45 دقيقة • 20 سؤال)",
@@ -95,6 +100,7 @@
     errInactive: "This account is currently disabled. Contact your Accounting Manager.",
 
     navAssessment: "Assessment",
+    navLectures: "Lectures",
     navMyProgress: "My Results & Progress",
     navAdminPanel: "Admin Panel",
     navDashboard: "Analytics Dashboard",
@@ -122,6 +128,10 @@
     interviewDoneTitle: "Your Assessment Was Submitted Successfully ✔",
     interviewDoneSub: "Thank you for applying at Sarah Tech Academy. Management will review your result and contact you soon.",
     answerRecorded: "✔ Answer recorded — Moving to next question...",
+
+    lecturesSub: "Training lectures and study materials at Sarah Tech Academy",
+    openLectureBtn: "Open / Print Lecture (PDF)",
+    noLecturesYet: "No lectures have been added yet.",
 
     selectWeek: "Select Assessment Week",
     startExam: "Start Weekly Assessment (45 Min • 20 Qs)",

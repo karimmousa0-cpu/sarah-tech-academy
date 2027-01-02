@@ -42,7 +42,12 @@ const ADMIN_TR = {
     colLogTime: "الوقت", colLogRole: "الدور", colLogAction: "الحركة", colLogDetails: "التفاصيل", btnClose: "إغلاق", btnSaveChanges: "حفظ التعديلات",
     resetTitle: "تصفير / مسح بيانات التقييم", lblResetMonth: "الشهر / النوع", lblResetScope: "نطاق الأسابيع", optAllWeeks: "جميع الأسابيع (مسح كامل)",
     lblResetType: "نوع البيانات المراد مسحها", optBoth: "الاختبار المحاسبي + تقييم الأداء معاً", optExamOnly: "الاختبار المحاسبي فقط", optEvalOnly: "تقييم الأداء فقط",
-    resetWarn: "تنبيه: سيتم حذف البيانات المحددة نهائياً ولا يمكن التراجع بعد التأكيد.", btnConfirmReset: "تأكيد المسح النهائي"
+    resetWarn: "تنبيه: سيتم حذف البيانات المحددة نهائياً ولا يمكن التراجع بعد التأكيد.", btnConfirmReset: "تأكيد المسح النهائي",
+    lecAddHeading: "إضافة محاضرة جديدة للأكاديمية", lblLecTitleAr: "عنوان المحاضرة (بالعربية)", lblLecTitleEn: "عنوان المحاضرة (بالإنجليزية - اختياري)",
+    lblLecDescAr: "وصف مختصر (بالعربية)", lblLecDescEn: "وصف مختصر (بالإنجليزية - اختياري)", lblLecMode: "طريقة إضافة المحاضرة",
+    optLecHtml: "رفع ملف محاضرة جاهز (HTML) من جهازك", optLecLink: "رابط خارجي (Google Drive / PDF / فيديو)",
+    lblLecFile: "اختر ملف المحاضرة (مثل lecture-coa.html)", lblLecUrl: "رابط المحاضرة (https://...)", btnPublishLec: "نشر المحاضرة للمحاسبين",
+    lecListHeading: "المحاضرات المنشورة حالياً", colLecTitle: "عنوان المحاضرة", colLecType: "النوع", colLecDate: "تاريخ النشر"
   },
   en: {
     kpiEmp: "Current Accountants", kpiQuiz: "Quiz Avg (50%)", kpiBeh: "Performance Avg (50%)", kpiImprove: "Weekly Improvement",
@@ -59,7 +64,12 @@ const ADMIN_TR = {
     colLogTime: "Timestamp", colLogRole: "Role", colLogAction: "Action", colLogDetails: "Details", btnClose: "Close", btnSaveChanges: "Save Changes",
     resetTitle: "Reset / Clear Evaluation Data", lblResetMonth: "Month / Type", lblResetScope: "Week Scope", optAllWeeks: "All Weeks (Complete Clear)",
     lblResetType: "Data Type to Clear", optBoth: "Both Accounting Quiz + Performance", optExamOnly: "Accounting Quiz Only", optEvalOnly: "Performance Evaluation Only",
-    resetWarn: "Warning: Selected data will be permanently deleted and cannot be undone.", btnConfirmReset: "Confirm Permanent Delete"
+    resetWarn: "Warning: Selected data will be permanently deleted and cannot be undone.", btnConfirmReset: "Confirm Permanent Delete",
+    lecAddHeading: "Add New Academy Lecture", lblLecTitleAr: "Lecture Title (Arabic)", lblLecTitleEn: "Lecture Title (English - Optional)",
+    lblLecDescAr: "Short Description (Arabic)", lblLecDescEn: "Short Description (English - Optional)", lblLecMode: "Upload Method",
+    optLecHtml: "Upload Lecture File (HTML) from PC", optLecLink: "External Link (Google Drive / PDF / Video)",
+    lblLecFile: "Select Lecture File (e.g. lecture-coa.html)", lblLecUrl: "Lecture URL (https://...)", btnPublishLec: "Publish Lecture",
+    lecListHeading: "Published Lectures", colLecTitle: "Lecture Title", colLecType: "Type", colLecDate: "Published Date"
   }
 };
 
@@ -69,6 +79,7 @@ let criteriaList = [];
 let allExams = [];
 let allEvals = [];
 let customPackQuestions = [];
+let lecturesList = [];
 let allLogs = [];
 let matrixRatings = {};
 let teamChart = null;
@@ -129,7 +140,6 @@ function populateMonthSelects() {
   rstMonthSel.value = (prevRstM === "ALL_MONTHS" || prevRstM === "INTERVIEW" || months.includes(prevRstM)) ? prevRstM : curr;
 }
 
-// ========= نافذة الطباعة / حفظ PDF =========
 function openPrintWindow(title, bodyHtml) {
   const lang = getLang();
   const dir = lang === "ar" ? "rtl" : "ltr";
@@ -324,12 +334,13 @@ document.querySelectorAll(".nav-btn[data-tab]").forEach(btn => {
     const tab = btn.getAttribute("data-tab");
     document.querySelectorAll(".nav-btn[data-tab]").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    ["dashboard", "behavior", "employees", "criteria", "questions", "report", "logs"].forEach(id => {
+    ["dashboard", "behavior", "employees", "criteria", "questions", "lectures", "report", "logs"].forEach(id => {
       document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
     });
     const mapKey = {
       dashboard: "navDashboard", behavior: "navBehaviorEval", employees: "navEmployees",
-      criteria: "navCriteria", questions: "navQuestions", report: "navMonthlyReport", logs: "navLogs"
+      criteria: "navCriteria", questions: "navQuestions", lectures: "navLectures",
+      report: "navMonthlyReport", logs: "navLogs"
     };
     document.getElementById("pageHeaderTitle").textContent = t(mapKey[tab]);
     if (tab === "logs") loadLogs();
@@ -384,6 +395,9 @@ async function loadAllAdminData() {
   const packSnap = await getDoc(doc(db, "question_packs", "custom_pack_1"));
   customPackQuestions = packSnap.exists() && Array.isArray(packSnap.data().items) ? packSnap.data().items : [];
 
+  const lecSnap = await getDoc(doc(db, "settings", "lectures"));
+  lecturesList = lecSnap.exists() && Array.isArray(lecSnap.data().items) ? lecSnap.data().items : [];
+
   const setSnap = await getDoc(doc(db, "settings", "general"));
   document.getElementById("showLeaderboardToggle").checked = setSnap.exists() && setSnap.data().showLeaderboard === true;
 
@@ -398,6 +412,7 @@ function renderAllViews() {
   renderEmployeesTable();
   renderCriteriaTable();
   renderQuestionsTab();
+  renderLecturesAdmin();
   renderMonthlyReport();
 }
 
@@ -490,7 +505,6 @@ function renderDashboard() {
     }
   });
 
-  // جدول اختبارات الموظفين الحاليين
   const body = document.getElementById("examResultsBody");
   body.innerHTML = "";
   const sortedExams = [...mExams].sort((a, b) => (b.completedAtMs || 0) - (a.completedAtMs || 0));
@@ -514,7 +528,6 @@ function renderDashboard() {
     body.appendChild(tr);
   });
 
-  // جدول اختبارات المتقدمين للوظائف (الإنترفيو) منفصل تماماً
   const intBody = document.getElementById("interviewResultsBody");
   intBody.innerHTML = "";
   const candIds = new Set(employees.filter(u => u.accountType === "candidate").map(u => u.uid));
@@ -561,7 +574,7 @@ document.getElementById("closeMistakesModal").addEventListener("click", () => {
   document.getElementById("mistakesModal").classList.add("hidden");
 });
 
-// ================= TAB 2: PERFORMANCE MATRIX (WITH MONTH) =================
+// ================= TAB 2: PERFORMANCE MATRIX =================
 document.getElementById("evalEmpSelect").addEventListener("change", loadSelectedBehaviorEval);
 document.getElementById("evalMonthSelect").addEventListener("change", loadSelectedBehaviorEval);
 document.getElementById("evalWeekSelect").addEventListener("change", loadSelectedBehaviorEval);
@@ -1042,7 +1055,117 @@ document.getElementById("importFileInput").addEventListener("change", async (e) 
   }
 });
 
-// ================= TAB 6: MONTHLY REPORT (REGULAR EMPLOYEES ONLY) =================
+// ================= TAB 6: LECTURES MANAGER =================
+document.getElementById("lecMode").addEventListener("change", (e) => {
+  const isHtml = e.target.value === "html";
+  document.getElementById("lecFileGroup").classList.toggle("hidden", !isHtml);
+  document.getElementById("lecUrlGroup").classList.toggle("hidden", isHtml);
+});
+
+document.getElementById("addLectureForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const isAr = getLang() === "ar";
+  const msg = document.getElementById("lecMsg");
+  const btn = document.getElementById("saveLecBtn");
+  const mode = document.getElementById("lecMode").value;
+  const titleAr = document.getElementById("lecTitleAr").value.trim();
+  const titleEn = document.getElementById("lecTitleEn").value.trim() || titleAr;
+  const descAr = document.getElementById("lecDescAr").value.trim();
+  const descEn = document.getElementById("lecDescEn").value.trim() || descAr;
+
+  msg.classList.add("hidden");
+  btn.disabled = true;
+
+  try {
+    const id = `l_${Date.now()}`;
+    let url = "";
+
+    if (mode === "html") {
+      const file = document.getElementById("lecFileInput").files[0];
+      if (!file) throw new Error(isAr ? "يرجى اختيار ملف المحاضرة (HTML) أولاً" : "Please select an HTML file first");
+      const htmlText = await file.text();
+      if (htmlText.length > 900000) throw new Error(isAr ? "حجم الملف كبير جداً" : "File size too large");
+      await setDoc(doc(db, "settings", `lec_${id}`), { html: htmlText });
+    } else {
+      url = document.getElementById("lecUrlInput").value.trim();
+      if (!url) throw new Error(isAr ? "يرجى إدخال رابط المحاضرة" : "Please enter the lecture URL");
+    }
+
+    lecturesList.push({ id, titleAr, titleEn, descAr, descEn, mode, url, createdAtMs: Date.now() });
+    await setDoc(doc(db, "settings", "lectures"), { items: lecturesList });
+
+    await writeAuditLog({
+      uid: auth.currentUser.uid, username: adminProfile.username, role: "admin",
+      action: "LECTURE_CHANGE", details: `Published lecture: ${titleAr} (${mode})`
+    });
+
+    e.target.reset();
+    document.getElementById("lecFileGroup").classList.remove("hidden");
+    document.getElementById("lecUrlGroup").classList.add("hidden");
+    msg.className = "alert-msg alert-success";
+    msg.textContent = isAr ? "تم نشر المحاضرة بنجاح وستظهر لجميع المحاسبين فوراً ✔" : "Lecture published ✔";
+    msg.classList.remove("hidden");
+    renderLecturesAdmin();
+  } catch (err) {
+    msg.className = "alert-msg alert-error";
+    msg.textContent = err.message;
+    msg.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function renderLecturesAdmin() {
+  const isAr = getLang() === "ar";
+  const body = document.getElementById("adminLecturesBody");
+  body.innerHTML = "";
+
+  lecturesList.forEach((lec, idx) => {
+    const title = (isAr ? lec.titleAr : lec.titleEn) || lec.titleAr;
+    const typeTxt = lec.mode === "html" ? (isAr ? "ملف تفاعلي / PDF" : "Interactive HTML") : (isAr ? "رابط خارجي" : "External Link");
+    const dt = lec.createdAtMs ? new Date(lec.createdAtMs).toLocaleDateString() : "--";
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td><strong>${title}</strong></td>
+      <td><span class="badge">${typeTxt}</span></td>
+      <td style="font-size:0.82rem;">${dt}</td>
+      <td class="flex gap-2" style="flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary prev-btn">${isAr ? "معاينة" : "Preview"}</button>
+        <button class="btn btn-sm btn-danger del-btn">${isAr ? "حذف" : "Delete"}</button>
+      </td>
+    `;
+    tr.querySelector(".prev-btn").onclick = async () => {
+      if (lec.mode === "link" && lec.url) {
+        window.open(lec.url, "_blank", "noopener");
+      } else {
+        const cSnap = await getDoc(doc(db, "settings", `lec_${lec.id}`));
+        if (!cSnap.exists()) return alert("Not found");
+        const win = window.open("", "_blank");
+        if (win) {
+          win.document.write(cSnap.data().html);
+          win.document.close();
+        }
+      }
+    };
+    tr.querySelector(".del-btn").onclick = async () => {
+      lecturesList.splice(idx, 1);
+      await setDoc(doc(db, "settings", "lectures"), { items: lecturesList });
+      if (lec.mode === "html") {
+        try { await deleteDoc(doc(db, "settings", `lec_${lec.id}`)); } catch {}
+      }
+      await writeAuditLog({
+        uid: auth.currentUser.uid, username: adminProfile.username, role: "admin",
+        action: "LECTURE_CHANGE", details: `Deleted lecture: ${lec.titleAr}`
+      });
+      renderLecturesAdmin();
+    };
+    body.appendChild(tr);
+  });
+}
+
+// ================= TAB 7: MONTHLY REPORT =================
 document.getElementById("reportMonthSelect").addEventListener("change", renderMonthlyReport);
 
 function computeMonthlyRows() {
@@ -1105,7 +1228,7 @@ document.getElementById("exportReportCsvBtn").addEventListener("click", () => {
   XLSX.writeFile(wb, `sarah_academy_report_${monthKey}.xlsx`);
 });
 
-// ================= TAB 7: AUDIT LOGS =================
+// ================= TAB 8: AUDIT LOGS =================
 async function loadLogs() {
   const qLogs = query(collection(db, "audit_logs"), orderBy("createdAt", "desc"), limit(300));
   const snap = await getDocs(qLogs);

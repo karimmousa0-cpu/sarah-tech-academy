@@ -36,6 +36,7 @@
           <button class="nav-btn" data-tab="employees" data-i18n="navEmployees">إدارة المحاسبين</button>
           <button class="nav-btn" data-tab="criteria" data-i18n="navCriteria">إدارة المعايير</button>
           <button class="nav-btn" data-tab="questions" data-i18n="navQuestions">بنك الأسئلة والإكسيل</button>
+          <button class="nav-btn" data-tab="lectures" data-i18n="navLectures">المحاضرات</button>
           <button class="nav-btn" data-tab="report" data-i18n="navMonthlyReport">التقرير النهائي (الأسبوع 4)</button>
           <button class="nav-btn" data-tab="logs" data-i18n="navLogs">سجل الحركات (LOG)</button>
         </nav>
@@ -110,7 +111,7 @@
               <table>
                 <thead>
                   <tr>
-                    <th data-tr="colCandidate">المتقدم</th>
+                    <th data-tr="colCandidate">المتقدم للوظيفة</th>
                     <th data-tr="colLevel">المستوى</th>
                     <th data-tr="colScore">الدرجة</th>
                     <th data-tr="colTime">الوقت</th>
@@ -124,7 +125,7 @@
           </div>
         </section>
 
-        <!-- TAB 2: PERFORMANCE EVALUATION (6-CELL MATRIX) -->
+        <!-- TAB 2: PERFORMANCE EVALUATION -->
         <section id="tab-behavior" class="hidden">
           <div class="card">
             <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:12px;">
@@ -156,7 +157,7 @@
           </div>
         </section>
 
-        <!-- TAB 3: EMPLOYEES & CANDIDATES MANAGEMENT -->
+        <!-- TAB 3: EMPLOYEES & CANDIDATES -->
         <section id="tab-employees" class="hidden">
           <div class="card">
             <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:14px;" data-i18n="addEmployee">إضافة محاسب جديد</h3>
@@ -218,7 +219,7 @@
           </div>
         </section>
 
-        <!-- TAB 4: CRITERIA MANAGEMENT -->
+        <!-- TAB 4: CRITERIA -->
         <section id="tab-criteria" class="hidden">
           <div class="card">
             <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-i18n="addCriterion">إضافة معيار جديد</h3>
@@ -256,7 +257,7 @@
           </div>
         </section>
 
-        <!-- TAB 5: QUESTIONS BANK & EXCEL IMPORT -->
+        <!-- TAB 5: QUESTIONS BANK -->
         <section id="tab-questions" class="hidden">
           <div class="card">
             <div class="flex justify-between items-center mb-3" style="flex-wrap:wrap; gap:10px;">
@@ -326,7 +327,69 @@
           </div>
         </section>
 
-        <!-- TAB 6: MONTHLY REPORT (WEEK 4) -->
+        <!-- TAB 6: LECTURES MANAGER -->
+        <section id="tab-lectures" class="hidden">
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:14px;" data-tr="lecAddHeading">إضافة محاضرة جديدة للأكاديمية</h3>
+            <form id="addLectureForm" class="grid-2">
+              <div class="field">
+                <label data-tr="lblLecTitleAr">عنوان المحاضرة (بالعربية)</label>
+                <input id="lecTitleAr" class="input" placeholder="المحاضرة الأولى: دليل الحسابات والأصول المتداولة" required />
+              </div>
+              <div class="field">
+                <label data-tr="lblLecTitleEn">عنوان المحاضرة (بالإنجليزية - اختياري)</label>
+                <input id="lecTitleEn" class="input" placeholder="Lecture 1: Chart of Accounts & Current Assets" />
+              </div>
+              <div class="field">
+                <label data-tr="lblLecDescAr">وصف مختصر (بالعربية)</label>
+                <input id="lecDescAr" class="input" placeholder="شرح شجرة الحسابات الرئيسية وتفصيل بنود الأصول المتداولة" />
+              </div>
+              <div class="field">
+                <label data-tr="lblLecDescEn">وصف مختصر (بالإنجليزية - اختياري)</label>
+                <input id="lecDescEn" class="input" />
+              </div>
+              <div class="field">
+                <label data-tr="lblLecMode">طريقة إضافة المحاضرة</label>
+                <select id="lecMode" class="select">
+                  <option value="html" data-tr="optLecHtml">رفع ملف محاضرة جاهز (HTML) من جهازك</option>
+                  <option value="link" data-tr="optLecLink">رابط خارجي (Google Drive / PDF / فيديو)</option>
+                </select>
+              </div>
+              <div class="field" id="lecFileGroup">
+                <label data-tr="lblLecFile">اختر ملف المحاضرة (مثل lecture-coa.html)</label>
+                <input id="lecFileInput" type="file" accept=".html,.htm" class="input" />
+              </div>
+              <div class="field hidden" id="lecUrlGroup">
+                <label data-tr="lblLecUrl">رابط المحاضرة (https://...)</label>
+                <input id="lecUrlInput" type="url" class="input" placeholder="https://drive.google.com/..." />
+              </div>
+              <div style="grid-column:1/-1;">
+                <div id="lecMsg" class="alert-msg hidden"></div>
+                <button type="submit" id="saveLecBtn" class="btn btn-primary" data-tr="btnPublishLec">نشر المحاضرة للمحاسبين</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;" data-tr="lecListHeading">المحاضرات المنشورة حالياً</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th data-tr="colLecTitle">عنوان المحاضرة</th>
+                    <th data-tr="colLecType">النوع</th>
+                    <th data-tr="colLecDate">تاريخ النشر</th>
+                    <th data-tr="colManage">التحكم</th>
+                  </tr>
+                </thead>
+                <tbody id="adminLecturesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 7: MONTHLY REPORT -->
         <section id="tab-report" class="hidden">
           <div class="card">
             <div class="flex justify-between items-center mb-4" style="flex-wrap:wrap; gap:12px;">
@@ -364,7 +427,7 @@
           </div>
         </section>
 
-        <!-- TAB 7: AUDIT LOGS -->
+        <!-- TAB 8: AUDIT LOGS -->
         <section id="tab-logs" class="hidden">
           <div class="card">
             <div class="flex justify-between items-center mb-3" style="flex-wrap:wrap; gap:10px;">
@@ -383,6 +446,7 @@
                   <option value="USER_CREATE">USER_CREATE</option>
                   <option value="USER_EDIT">USER_EDIT</option>
                   <option value="QUESTIONS_IMPORT">QUESTIONS_IMPORT</option>
+                  <option value="LECTURE_CHANGE">LECTURE_CHANGE</option>
                 </select>
                 <button class="btn btn-sm" id="refreshLogsBtn">↻</button>
                 <button class="btn btn-primary btn-sm" id="exportLogsCsvBtn" data-i18n="exportLog">تصدير ملف LOG (CSV)</button>
